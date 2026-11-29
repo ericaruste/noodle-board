@@ -1,6 +1,7 @@
-import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { useNodeId, useReactFlow, useStore, useStoreApi } from "@xyflow/react";
+import { ResizeHandler, type ResizeHandlerState } from "../components/ResizeHandler";
 import { layers } from "../lib/layers";
 import { RESIZE_HANDLES, resizeNodeBox, type ResizeHandle } from "../lib/resizeMath";
 import { setShiftAspect } from "../lib/shiftAspect";
@@ -125,6 +126,51 @@ function bindTextFitZoom() {
   };
 }
 
+function CornerHandle({
+  handle,
+  onPointerDown,
+}: {
+  handle: ResizeHandle;
+  onPointerDown: (handle: ResizeHandle, event: ReactPointerEvent<HTMLDivElement>) => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  const state: ResizeHandlerState = pressed ? "selected" : hovered ? "hover" : "default";
+
+  useEffect(() => {
+    if (!pressed) return;
+    const release = () => setPressed(false);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    return () => {
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+    };
+  }, [pressed]);
+
+  return (
+    <div
+      role="slider"
+      aria-label={`Resize ${handle}`}
+      className={["react-flow__resize-control", "nodrag", "nopan", "handle", "noodle-resize-handle", ...handle.split("-")].join(" ")}
+      style={{ touchAction: "none" }}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return;
+        setPressed(true);
+        onPointerDown(handle, event);
+      }}
+    >
+      <ResizeHandler
+        state={state}
+        className="pointer-events-none"
+        style={{ display: "block", width: "100%", height: "100%" }}
+      />
+    </div>
+  );
+}
+
 export function ResizeHandles({
   onPointerDown,
 }: {
@@ -133,23 +179,16 @@ export function ResizeHandles({
   return (
     <>
       {RESIZE_HANDLES.map((handle) => {
-        const corner = CORNER_HANDLES.has(handle);
+        if (CORNER_HANDLES.has(handle)) {
+          return <CornerHandle key={handle} handle={handle} onPointerDown={onPointerDown} />;
+        }
         return (
           <div
             key={handle}
             role="slider"
             aria-label={`Resize ${handle}`}
-            aria-orientation={handle === "left" || handle === "right" ? "horizontal" : handle === "top" || handle === "bottom" ? "vertical" : undefined}
-            className={[
-              "react-flow__resize-control",
-              "nodrag",
-              "nopan",
-              corner ? "handle" : "line",
-              ...handle.split("-"),
-              corner ? "noodle-resize-handle" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
+            aria-orientation={handle === "left" || handle === "right" ? "horizontal" : "vertical"}
+            className={["react-flow__resize-control", "nodrag", "nopan", "line", ...handle.split("-")].join(" ")}
             style={{ touchAction: "none" }}
             onPointerDown={(event) => onPointerDown(handle, event)}
           />

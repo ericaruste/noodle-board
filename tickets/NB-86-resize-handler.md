@@ -38,7 +38,9 @@ A selected element needs a corner handle that can be reused, with the four state
 - [x] Default and disabled draw an inside stroke. Hover and selected hide that stroke
 - [x] Hover and selected draw the ring outside the square, and the square stays 12px
 - [x] `?trial=resize-handler` and `#resize-handler` show default, hover, selected, and disabled
-- [x] The live board is unchanged when the trial page is absent
+- [x] A selected element and a group box paint this square on each corner
+- [x] On the board, a corner rests on default, paints hover while the pointer is over it, and paints selected while that corner is dragged
+- [x] Edge strips stay lines, and dragging a corner still resizes
 
 ## Technical notes
 
@@ -54,7 +56,7 @@ The property is `state`: `default`, `hover`, `selected`, `disabled`. There is no
 
 The spec sheet around the component (state names, the red 12px notes, the dashed frame, and the title) is documentation. It is not part of the component.
 
-This handler is not the resize gesture. `NoodleResizer` and `GroupSelection` keep their current corners. Edge strips stay lines. It is not a toolbar or popover, so it adds no FloatingPanel and no layer.
+`ResizeHandles` in [`src/canvas/NoodleResizer.tsx`](../src/canvas/NoodleResizer.tsx) paints `ResizeHandler` on each corner. [`src/canvas/GroupSelection.tsx`](../src/canvas/GroupSelection.tsx) uses the same handles. The hit target stays the corner control. [`src/index.css`](../src/index.css) no longer fills or strokes that control. The square fills `--noodle-handle-size`, which is 12px at zoom 1 and grows when zoomed out. Resting is `default`. The pointer over a corner is `hover`. Dragging that corner is `selected` until the pointer comes up. `disabled` stays on the trial. Edge strips stay lines. The drag math is unchanged. The corners sit on the selection layer with the rest of the selection chrome. This is not a toolbar or popover, so it adds no FloatingPanel and no layer.
 
 Add a Resize handler section to `docs/design-system-notes.md` with its own token table, the `state` property, and the painted states. Shadow, blur, and the dot grid are `not a token`. The frame shows no shadow on the square.
 
@@ -62,4 +64,4 @@ The new `mapped.*.marker` colors are not this handle. The measured paints are th
 
 ## Out of scope
 
-Replacing the corners on the board. Edge resize strips. Dragging a handle. A second size. A focus or pressed variant. The marker tokens. Shadows as a token.
+Edge resize strips. Changing the drag math. A second size. A focus or pressed variant. The marker tokens. Shadows as a token.

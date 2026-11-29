@@ -155,11 +155,11 @@ body,
 
 .noodle-node .react-flow__resize-control.handle,
 .noodle-group-box .react-flow__resize-control.handle {
-  width: var(--noodle-handle-size, 20px);
-  height: var(--noodle-handle-size, 20px);
-  border: 1px solid #475569;
-  border-radius: 2px;
-  background: #fff;
+  width: var(--noodle-handle-size, 12px);
+  height: var(--noodle-handle-size, 12px);
+  border: none;
+  border-radius: 0;
+  background: transparent;
 }
 
 .noodle-node .react-flow__resize-control.handle {
