@@ -59,6 +59,7 @@ Shadow, blur, and the dot grid are left out of the token build. In the table the
 - `mapped.icon.action-light` is `alias.cool-neutral.700` (`#909397`). No component paints it yet.
 - The shape kind row is one component, `src/components/ShapeSwatch.tsx`. The shape toolbar and the bottom Shapes tool both open it. Each caller owns the open state. On a selected shape, choosing a kind changes that shape and closes the menu. On the bottom tool, choosing a kind places it and closes the menu. The row is rectangle, ellipse, rounded rectangle, triangle, and diamond. A mixed kind leaves every button unselected. The row has no divider.
 - The shape toolbar’s fill opens the color picker at step 200, and its stroke opens the color picker at step 500. Both offer none. A new shape’s fill is `alias.swatch.purple.200` (`#EBCFFF`) and its stroke is `alias.swatch.purple.500` (`#BF66FF`). A shape already saved keeps its own fill and stroke. The disc on the button is the color swatch’s default paint, type none or color, drawn at 16px because that is the contextual button’s icon slot. A shape saved before the slider, and a new shape, stays at 100% opacity. The specimen on the frame reads 50%. Medium weight is the 2px stroke a shape already paints. Dashed uses the same `8 6` dash as a noodle.
+- The resize handler is a 12px square, `brand.scale.12`, with a 2px corner, `alias.border-radius.sm`. Default and disabled draw the inside stroke. Hover and selected hide that stroke and draw the ring outside the square. The board corners stay the hardcoded squares.
 - Color swatches and the custom swatch are separate choices. A color swatch uses `alias.swatch`. Fill and sticky notes use step 200. Stroke and noodles use step 500. The custom swatch can be selected on its own. Its color comes from the color picker (react-colorful), not from `alias.swatch`. Choosing a palette swatch does not change the custom color. Opening the custom swatch while a palette color is selected copies that palette into the picker, so the fill stays the color already chosen and the picker shows it. The custom disc stays on the default color `EBCFFF` until custom is the selection. A drag, a hex edit, or the pipette is what changes the fill after that. The toolbar keeps one selection at a time. The extended frame paints a ring on none and on custom together. Custom is the selection while the picker is open. The picker is its own panel, `brand.scale.4` (4px) from the toolbar’s outer edge, top aligned. It sits on the right when that side fits, and on the left when the toolbar is against the right edge of the board. It is out of the toolbar’s box, so opening it does not move the centered bar. Both panels use 8px padding, `brand.scale.8`.
 
 ## Canvas text
@@ -1612,3 +1613,38 @@ Properties:
 The trial table above stays the trial: specimen names, an empty field that stays empty, and New's `Ctrl+N` caption.
 
 The board bar and the board menu are in FloatingPanel. The trial stays in the page flow.
+
+## Resize handler
+
+Ticket NB-86. Code `src/components/ResizeHandler.tsx`. The trial page is `?trial=resize-handler` and `#resize-handler`.
+
+A 12px rounded square for the corner of a selected canvas element. It is not the resize gesture. The ring sits outside the square, and the square stays 12px. The board still paints its own corners.
+
+| Piece | Token | Value |
+| --- | --- | --- |
+| Size | `brand.scale.12` | 12px square. There is no second size |
+| Corner radius | `alias.border-radius.sm` | 2px |
+| Fill, every state | `mapped.surface.action-solid` | `#FCFDFE` |
+| Stroke, default | `mapped.border.control`, `alias.border-width.xsm` | `#C0C4C9`, 1px, drawn inside the square |
+| Stroke, disabled | `mapped.border.disabled`, `alias.border-width.xsm` | `#D8DCE2`, 1px, drawn inside the square |
+| Stroke, hover and selected | none | the stroke is hidden |
+| Ring, default and disabled | none | the square has no ring |
+| Ring, hover | `mapped.border.action-ring`, `alias.border-width.sm` | `#B7D4F1`, 2px, drawn outside the square |
+| Ring, selected | `mapped.border.action-ring-pressed`, `alias.border-width.sm` | `#6EA9E2`, 2px, drawn outside the square. The thumb calls this pressed |
+| Shadow | not a token | the square has no shadow |
+| Blur | not a token | excluded from the component |
+| Dot grid | not a token | excluded from the component |
+
+There is no text and no divider.
+
+Properties:
+
+| Property | Kind | Values |
+| --- | --- | --- |
+| state | variant | `default`, `hover`, `selected`, `disabled` |
+
+Painted states: `default`, `hover`, `selected`, and `disabled`.
+
+Not painted: focus, and pressed as its own variant. Selected uses the ring the thumb paints for pressed.
+
+This handler is not on the board. `NoodleResizer` and `GroupSelection` keep their current corners. Edge strips stay lines. It is not a toolbar or a popover, so it adds no FloatingPanel and no layer.

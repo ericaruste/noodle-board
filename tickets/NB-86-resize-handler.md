@@ -1,7 +1,7 @@
 ---
 id: NB-86
 title: Resize handler
-status: Todo
+status: Done
 priority: 3
 labels: [Feature, UX]
 parent: NB-E6
@@ -33,12 +33,12 @@ A selected element needs a corner handle that can be reused, with the four state
 
 ## Acceptance criteria
 
-- [ ] The square is 12px with a 2px corner
-- [ ] Fill, stroke, and ring use the same semantic tokens as the thumb
-- [ ] Default and disabled draw an inside stroke. Hover and selected hide that stroke
-- [ ] Hover and selected draw the ring outside the square, and the square stays 12px
-- [ ] `?trial=resize-handler` and `#resize-handler` show default, hover, selected, and disabled
-- [ ] The live board is unchanged when the trial page is absent
+- [x] The square is 12px with a 2px corner
+- [x] Fill, stroke, and ring use the same semantic tokens as the thumb
+- [x] Default and disabled draw an inside stroke. Hover and selected hide that stroke
+- [x] Hover and selected draw the ring outside the square, and the square stays 12px
+- [x] `?trial=resize-handler` and `#resize-handler` show default, hover, selected, and disabled
+- [x] The live board is unchanged when the trial page is absent
 
 ## Technical notes
 
