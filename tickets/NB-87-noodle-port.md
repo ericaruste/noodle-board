@@ -34,7 +34,7 @@ The board already draws ports in [`src/canvas/ObjectPorts.tsx`](../src/canvas/Ob
 
 ## Problem
 
-The library has no port block. The sheet’s four states, the marker tokens, and the down arrow are not a component the board can reuse later.
+The library has no port block, and the token set has no marker colors for it. The sheet’s four states and the down arrow are not a component the board can reuse later.
 
 ## Repro
 
@@ -54,6 +54,7 @@ The library has no port block. The sheet’s four states, the marker tokens, and
 - [ ] The circle stays 8px or 12px with the stroke inside that box
 - [ ] `?trial=noodle-port` and `#noodle-port` show `zone`, `target`, `zone-hover`, and `hover`
 - [ ] The live board is unchanged when the trial page is absent
+- [x] The six marker tokens are in `tokens/tokens.json`, and the CSS variables, Tailwind theme, and token lookup include them
 
 ## Technical notes
 
@@ -73,7 +74,7 @@ The property is `state`. There is no `size` prop. The size follows the state. Th
 
 The spec sheet around the component (the title, the state labels, the red 8px and 12px notes, the dashed lines, the four-glyph legend, the behavior paragraph, and the diamond sketch) is documentation. It is not part of the component.
 
-The six marker tokens are already in `tokens/tokens.json`, `src/styles/tokens.css`, and `docs/token-lookup.md`. They were added on 29 Nov 2026 and may still be uncommitted on the working tree. This component uses those names. It does not add new tokens.
+This ticket adds the six marker tokens to `tokens/tokens.json`. `mapped.surface.marker`, `mapped.border.marker`, and `mapped.icon.marker` point at `alias.primary.600`. `mapped.surface.marker-hover` points at `alias.primary.500`. `mapped.border.marker-light` and `mapped.icon.marker-hover` point at `brand.foundation.white`, because white has no alias. `npm run tokens` writes those names into `src/styles/tokens.css`, `src/styles/tailwind-theme.js`, and `docs/token-lookup.md`. The port component uses those names.
 
 This port is not the noodle gesture. `ObjectPorts`, `PortMagnet`, and the port CSS stay as they are. It is not a toolbar or popover, so it adds no FloatingPanel and no layer.
 

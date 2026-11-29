@@ -36,6 +36,8 @@ Shadows, frosted glass, and the dot grid are not listed. Paragraph spacing is no
 | #C0C4C9 | `border-mapped-border-control` | `mapped.border.control` | color |
 | #D8DCE2 | `border-mapped-border-default` | `mapped.border.default` | color |
 | #D8DCE2 | `border-mapped-border-disabled` | `mapped.border.disabled` | color |
+| #3B76AF | `border-mapped-border-marker` | `mapped.border.marker` | color |
+| #FFFFFF | `border-mapped-border-marker-light` | `mapped.border.marker-light` | color |
 | #303132 | `text-mapped-icon-action` | `mapped.icon.action` | color |
 | #1E3B58 | `text-mapped-icon-action-hover` | `mapped.icon.action-hover` | color |
 | #909397 | `text-mapped-icon-action-light` | `mapped.icon.action-light` | color |
@@ -46,6 +48,8 @@ Shadows, frosted glass, and the dot grid are not listed. Paragraph spacing is no
 | #909397 | `text-mapped-icon-disabled` | `mapped.icon.disabled` | color |
 | #BE123C | `text-mapped-icon-error` | `mapped.icon.error` | color |
 | #BE123C | `text-mapped-icon-error-hover` | `mapped.icon.error-hover` | color |
+| #3B76AF | `text-mapped-icon-marker` | `mapped.icon.marker` | color |
+| #FFFFFF | `text-mapped-icon-marker-hover` | `mapped.icon.marker-hover` | color |
 | #16A34A | `text-mapped-icon-success` | `mapped.icon.success` | color |
 | #72C68F | `text-mapped-icon-success-light` | `mapped.icon.success-light` | color |
 | #E5F0F9 / 0% | `bg-mapped-surface-action` | `mapped.surface.action` | color |
@@ -58,6 +62,8 @@ Shadows, frosted glass, and the dot grid are not listed. Paragraph spacing is no
 | #F6F9FD / 60% | `bg-mapped-surface-default` | `mapped.surface.default` | color |
 | #F1DEE0 / 0% | `bg-mapped-surface-error` | `mapped.surface.error` | color |
 | #F1DEE0 | `bg-mapped-surface-error-hover` | `mapped.surface.error-hover` | color |
+| #3B76AF | `bg-mapped-surface-marker` | `mapped.surface.marker` | color |
+| #4A94DB | `bg-mapped-surface-marker-hover` | `mapped.surface.marker-hover` | color |
 | #FDFBF7 | `bg-mapped-surface-page` | `mapped.surface.page` | color |
 | #303132 | `text-mapped-text-action` | `mapped.text.action` | color |
 | #1E3B58 | `text-mapped-text-action-hover` | `mapped.text.action-hover` | color |
@@ -301,9 +307,9 @@ These values are shared by more than one token, so a Figma value on its own is a
 | #2C5983 | `alias.primary.700`, `brand.blue.700` |
 | #303132 | `mapped.icon.action`, `mapped.icon.action-strong`, `mapped.text.action`, `mapped.text.action-strong`, `mapped.text.default`, `alias.cool-neutral.900`, `alias.swatch.neutral.500`, `brand.cool-gray.900` |
 | #333231 | `alias.warm-neutral.900`, `brand.warm-gray.900` |
-| #3B76AF | `mapped.border.action`, `alias.primary.600`, `brand.blue.600` |
+| #3B76AF | `mapped.border.action`, `mapped.border.marker`, `mapped.icon.marker`, `mapped.surface.marker`, `alias.primary.600`, `brand.blue.600` |
 | #45B46C | `alias.success.400`, `brand.green.400` |
-| #4A94DB | `mapped.border.action-ring-focus`, `mapped.surface.action-strong-selected`, `alias.primary.500`, `brand.blue.500` |
+| #4A94DB | `mapped.border.action-ring-focus`, `mapped.surface.action-strong-selected`, `mapped.surface.marker-hover`, `alias.primary.500`, `brand.blue.500` |
 | #4C0718 | `alias.error.800`, `brand.red.800` |
 | #4C4B4A | `alias.warm-neutral.800`, `brand.warm-gray.800` |
 | #5B4BDB | `alias.primary.900`, `brand.blue.900`, `brand.neutral.200`, `brand.neutral.500` |
@@ -356,6 +362,7 @@ These values are shared by more than one token, so a Figma value on its own is a
 | #FFDBA7 | `alias.swatch.orange.200`, `brand.orange.200` |
 | #FFE4ED | `alias.swatch.pink.200`, `brand.pink.200` |
 | #FFF6BF | `alias.swatch.yellow.200`, `brand.yellow.200` |
+| #FFFFFF | `mapped.border.marker-light`, `mapped.icon.marker-hover`, `brand.foundation.white` |
 | 0px | `alias.border-radius.none`, `alias.border-width.none`, `brand.scale.0` |
 | 10px | `responsive.desktop.caption.md.line-height-tight`, `responsive.desktop.caption.md.size` |
 | 12px | `alias.border-radius.xl`, `alias.border-width.xl`, `brand.scale.12`, `responsive.desktop.body.sm.line-height-tight`, `responsive.desktop.body.sm.size`, `responsive.desktop.caption.md.line-height` |

@@ -225,7 +225,9 @@ export default {
         "action-ring-selected": "var(--mapped-border-action-ring-selected)",
         "control": "var(--mapped-border-control)",
         "default": "var(--mapped-border-default)",
-        "disabled": "var(--mapped-border-disabled)"
+        "disabled": "var(--mapped-border-disabled)",
+        "marker": "var(--mapped-border-marker)",
+        "marker-light": "var(--mapped-border-marker-light)"
       },
       "icon": {
         "action": "var(--mapped-icon-action)",
@@ -238,6 +240,8 @@ export default {
         "disabled": "var(--mapped-icon-disabled)",
         "error": "var(--mapped-icon-error)",
         "error-hover": "var(--mapped-icon-error-hover)",
+        "marker": "var(--mapped-icon-marker)",
+        "marker-hover": "var(--mapped-icon-marker-hover)",
         "success": "var(--mapped-icon-success)",
         "success-light": "var(--mapped-icon-success-light)"
       },
@@ -252,6 +256,8 @@ export default {
         "default": "var(--mapped-surface-default)",
         "error": "var(--mapped-surface-error)",
         "error-hover": "var(--mapped-surface-error-hover)",
+        "marker": "var(--mapped-surface-marker)",
+        "marker-hover": "var(--mapped-surface-marker-hover)",
         "page": "var(--mapped-surface-page)"
       },
       "text": {

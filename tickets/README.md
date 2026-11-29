@@ -88,7 +88,7 @@ Each component is a ticket. The title is the component name, the parent is NB-E6
 52. **Medium project management toolbar on the canvas** — NB-84 (the board uses the `md` project management toolbar: 32px parts and 180px menu panels). Follows the size from NB-83. The trial still shows `lg` and `md`. An unset size stays `lg`.
 53. **Group src into folders by role** — NB-85 (`src/` splits into `components/`, `toolbars/`, `canvas/`, `hooks/`, and `lib/`, with no change inside any file beyond its imports). Starts after NB-84 is on `phase-2`.
 54. **Resize handler** — NB-86 (`handler/resize` is a 12px rounded square for a canvas corner, with the thumb’s fill, inside stroke, and outside ring; selected uses the ring the thumb calls pressed). The trial leaves the board corners unchanged. Follows the thumb from NB-53.
-55. **Noodle port** — NB-87 (`port` is an 8px dot for `zone` and `target`, and a 12px circle for `zone-hover` and `hover`, painted with the marker tokens; the two hover states draw a down arrow). The trial leaves the board ports unchanged.
+55. **Noodle port** — NB-87 (`port` is an 8px dot for `zone` and `target`, and a 12px circle for `zone-hover` and `hover`, painted with the marker tokens; the two hover states draw a down arrow). This ticket also lands the six marker tokens. The trial leaves the board ports unchanged.
 
 NB-11 can ship with Sticky / Image / Delete and enable Text / Shape / Arrow as those tickets complete.
 
