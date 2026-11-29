@@ -69,8 +69,9 @@ Sync UI components from Figma into Noodle Board, styled with the design tokens, 
 - [NB-84 Medium project management toolbar on the canvas](../NB-84-medium-project-management-toolbar-on-the-canvas.md)
 - [NB-85 Group src into folders by role](../NB-85-group-src-into-folders.md)
 - [NB-86 Resize handler](../NB-86-resize-handler.md)
+- [NB-87 Noodle port](../NB-87-noodle-port.md)
 
-NB-57, NB-58, NB-59, and NB-65 are behavior tickets, not components. The next component ticket is the next free id after NB-86, parented to NB-E6, and titled with the component name.
+NB-57, NB-58, NB-59, and NB-65 are behavior tickets, not components. The next component ticket is the next free id after NB-87, parented to NB-E6, and titled with the component name.
 
 ## Success looks like
 
