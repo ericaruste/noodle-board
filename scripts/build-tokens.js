@@ -256,7 +256,7 @@ if (!css.includes("--mapped-text-placeholder: var(--alias-cool-neutral-800)")) {
 }
 if (
   !css.includes("--alias-swatch-neutral-200: color-mix(in srgb, var(--alias-warm-neutral-100) 60%, transparent)") ||
-  !css.includes("--alias-swatch-neutral-500: var(--alias-cool-neutral-900)")
+  !css.includes("--alias-swatch-neutral-500: var(--alias-cool-neutral-700)")
 ) {
   throw new Error("Neutral swatches were not written.");
 }

@@ -11,7 +11,7 @@ Shadow, blur, and the dot grid are left out of the token build. In the table the
 - **[code] Underline and strikethrough.** They are drawn on the text toolbar and are not in the app. They wait for the text feature.
 - **[token app] Color picker field height.** The saturation field, including the 12px black band, is 108px. No spacing token is 108px.
 - **[token app] Color picker toolbar width.** The swatch grid and the hex row are 152px: five 24px discs and four 8px gaps. No spacing token is 152px. The picker field stays 172px. No spacing token is 172px.
-- **[token app] `brand.neutral` is not the swatch.** `brand.neutral.200` and `brand.neutral.500` are both `#5B4BDB`. `alias.swatch.neutral` does not use them. Step 200 is `alias.warm-neutral.100` (`#FDFBF7`) at 60%. Step 500 is `alias.cool-neutral.900` (`#303132`).
+- **[token app] `brand.neutral` is not the swatch.** `brand.neutral.200` and `brand.neutral.500` are both `#5B4BDB`. `alias.swatch.neutral` does not use them. Step 200 is `alias.warm-neutral.100` (`#FDFBF7`) at 60%. Step 500 is `alias.cool-neutral.700` (`#909397`).
 - **[token app] Placeholder line height sits beside `md`.** The path is `responsive.desktop.placeholder.line-height`, not `responsive.desktop.placeholder.md.line-height`. `md` has a size only. `responsive.desktop.body.lg` has no `line-height-tight`.
 - **[token app] Opacity track width.** The pill is 120px wide. No spacing token is 120px.
 - **[token app] Main toolbar padding.** The 342 by 48 hug includes a 1px stroke, so the space inside the stroke is 3px. No spacing token is 3px. The bar uses 4px, `brand.scale.4`.
@@ -50,7 +50,7 @@ Shadow, blur, and the dot grid are left out of the token build. In the table the
 - A popover or dropdown sits `brand.scale.4` (4px) away from the floating toolbar that opened it. The gap is measured from the toolbar’s outer edge, not from the button inside it.
 - The color swatch action ring is an outline stroke outside the disc. A second stroke there would change the disc border, so the ring is an outline. Hover and selected are 4px, `alias.border-width.md`. The frame measures 3px. Selected uses `mapped.border.action-ring-focus`, not `mapped.border.action-ring-selected`.
 - The custom preview is a 12px circle, `brand.scale.12`, with a 1px white stroke, `brand.foundation.white` at `alias.border-width.xsm`, drawn inside the circle. It is not a separate white circle. The custom swatch has no disc stroke in default, hover, or selected. None and color keep the 1px `mapped.border.control` stroke on default only. Hover and selected drop it. Keyboard focus uses the hover ring, so that stroke is hidden then too.
-- The noodle toolbar’s color control is a 16px disc, `brand.scale.16`, the contextual button’s icon slot. The button is 32px with 8px padding, so the 24px color swatch does not fit in that slot. The open control is the color picker toolbar at step 500. The leading disc is `alias.swatch.neutral.500` (`#303132`). A new noodle, and the connect preview, start on that color. A saved hex that is not a step-500 swatch stays on the stroke and selects custom.
+- The noodle toolbar’s color control is a 16px disc, `brand.scale.16`, the contextual button’s icon slot. The button is 32px with 8px padding, so the 24px color swatch does not fit in that slot. The open control is the color picker toolbar at step 500. The leading disc is `alias.swatch.neutral.500` (`#909397`). A new noodle, and the connect preview, start on that color. A saved hex that is not a step-500 swatch stays on the stroke and selects custom.
 - A transparent sticky is the neutral 200 swatch. The fill is `alias.swatch.neutral.200`, `alias.warm-neutral.100` (`#FDFBF7`) at 60%, and the blur is the existing 24px frost. Blur is not a token. The sticky toolbar’s leading disc is that swatch. The color picker trial keeps none. A new note starts on `alias.swatch.purple.200` (`#EBCFFF`). A saved none stays clear, with no frost. Another swatch or a custom color stays as stored. `data.color` stays a legacy name so older files still open.
 - The fill opacity slider is the track, the thumb, and a percent label. Dragging the thumb sets 0 to 100. A double click on the percent edits the number, the same gesture as the font size button. Enter commits. Escape restores. The percent slot is the width of `100%` in tabular figures, and the number is left-aligned in that slot, so `0%` sits next to the slider and the row does not change width. The gap before the percent is 16px, `brand.scale.16`. The thumb has two sizes. `sm` is 12px, `brand.scale.12`, and it is the default. `md` is 16px, `brand.scale.16`. The track has two sizes. `sm` is 8px, `brand.scale.8`. `md` is 12px, `brand.scale.12`. The slider default is the `sm` pair. At 100% the 12px thumb hangs 6px past the track, so the 16px gap still leaves room before the number. The sheet label over the pressed thumb says focus. The variant property is pressed. The track stays centered on the thumb.
 - The line weight and line type row is one component, `src/components/StrokeProperty.tsx`. A noodle toolbar and a shape toolbar both open it. Each toolbar still owns the open state and writes its own thickness and line style. The row is thin, medium, and thick, a divider, then solid and dashed. A mixed value leaves that group unselected. Choosing a weight or a line style leaves the menu open. Noodle thickness and shape thickness stay the pixel sizes they already paint. Dashed stays `8 6`.
@@ -60,7 +60,7 @@ Shadow, blur, and the dot grid are left out of the token build. In the table the
 - The shape kind row is one component, `src/components/ShapeSwatch.tsx`. The shape toolbar and the bottom Shapes tool both open it. Each caller owns the open state. On a selected shape, choosing a kind changes that shape and closes the menu. On the bottom tool, choosing a kind places it and closes the menu. The row is rectangle, ellipse, rounded rectangle, triangle, and diamond. A mixed kind leaves every button unselected. The row has no divider.
 - The shape toolbar’s fill opens the color picker at step 200, and its stroke opens the color picker at step 500. Both offer none. A new shape’s fill is `alias.swatch.purple.200` (`#EBCFFF`) and its stroke is `alias.swatch.purple.500` (`#BF66FF`). A shape already saved keeps its own fill and stroke. The disc on the button is the color swatch’s default paint, type none or color, drawn at 16px because that is the contextual button’s icon slot. A shape saved before the slider, and a new shape, stays at 100% opacity. The specimen on the frame reads 50%. Medium weight is the 2px stroke a shape already paints. Dashed uses the same `8 6` dash as a noodle.
 - The resize handler is a 12px square, `brand.scale.12`, with a 2px corner, `alias.border-radius.sm`. Default and disabled draw the inside stroke. Hover and selected hide that stroke and draw the ring outside the square. A selected element and a group box use that square on each corner. Edge strips stay lines.
-- The noodle port is a circle. `sm` is the default: `zone` and `target` are 8px, and the two hover states are 12px. `md` is 12px and 16px. `lg` is 16px and 20px. The stroke is drawn inside that box. The hover states draw the Lucide arrow for the port’s side, 4px smaller than the hover circle, centered. Top is `arrow-up`, right is `arrow-right`, bottom is `arrow-down`, and left is `arrow-left`. The board ports stay on the slate paint.
+- The noodle port is a circle. `sm` is the default: `zone` and `target` are 8px, and the two hover states are 12px. `md` is 12px and 16px. `lg` is 16px and 20px. The stroke is drawn inside that box. The hover states draw the Lucide chevron for the port’s side, 4px smaller than the hover circle, centered. Top is `chevron-up`, right is `chevron-right`, bottom is `chevron-down`, and left is `chevron-left`. The board ports stay on the slate paint.
 - Color swatches and the custom swatch are separate choices. A color swatch uses `alias.swatch`. Fill and sticky notes use step 200. Stroke and noodles use step 500. The custom swatch can be selected on its own. Its color comes from the color picker (react-colorful), not from `alias.swatch`. Choosing a palette swatch does not change the custom color. Opening the custom swatch while a palette color is selected copies that palette into the picker, so the fill stays the color already chosen and the picker shows it. The custom disc stays on the default color `EBCFFF` until custom is the selection. A drag, a hex edit, or the pipette is what changes the fill after that. The toolbar keeps one selection at a time. The extended frame paints a ring on none and on custom together. Custom is the selection while the picker is open. The picker is its own panel, `brand.scale.4` (4px) from the toolbar’s outer edge, top aligned. It sits on the right when that side fits, and on the left when the toolbar is against the right edge of the board. It is out of the toolbar’s box, so opening it does not move the centered bar. Both panels use 8px padding, `brand.scale.8`.
 
 ## Canvas text
@@ -863,7 +863,7 @@ The toolbar and these menus add no z-index. The bar is already in FloatingPanel 
 
 Ticket NB-52. Code is `NoodleColorMenu` in `src/toolbars/NoodleToolbar.tsx`. It opens `src/toolbars/ColorPickerToolbar.tsx` with `scale={500}` and `leading="neutral"`. A new noodle comes from `defaultNoodleData` in `src/lib/noodleData.ts`. The connect preview in `src/canvas/connectionLine.tsx` and `src/canvas/ConnectMode.tsx` uses that same color.
 
-The color control on the noodle bar stays a contextual button. Its 16px disc paints the stroke. Opening it shows the color picker toolbar, `brand.scale.4` (4px) under the painted pill. The first disc is `alias.swatch.neutral.500`, which is `alias.cool-neutral.900` (`#303132`). None is not offered. The other discs are `alias.swatch` at step 500, then custom. A new noodle stores `#303132`, and the neutral disc is selected. The connect preview uses that hex.
+The color control on the noodle bar stays a contextual button. Its 16px disc paints the stroke. Opening it shows the color picker toolbar, `brand.scale.4` (4px) under the painted pill. The first disc is `alias.swatch.neutral.500`, which is `alias.cool-neutral.700` (`#909397`). None is not offered. The other discs are `alias.swatch` at step 500, then custom. A new noodle stores `#909397`, and the neutral disc is selected. The connect preview uses that hex.
 
 A saved stroke that matches a step-500 swatch selects that disc. Any other saved hex selects custom and keeps that stroke. Opening custom from a swatch copies that swatch into the picker, so the stroke stays put until a drag, a hex edit, or the pipette. The custom disc stays on `EBCFFF` until custom is the selection. The picker is its own panel, `brand.scale.4` (4px) from this toolbar’s outer edge, top aligned. It sits on the right when that side fits, and on the left when the toolbar is against the right edge. It stays out of the toolbar’s box, so opening it does not move the noodle bar or this toolbar.
 
@@ -871,7 +871,7 @@ The menu mounts only while Color is open. A palette swatch or the neutral disc c
 
 | Piece | Token | Value |
 | --- | --- | --- |
-| Default stroke | `alias.swatch.neutral.500` | `alias.cool-neutral.900`, `#303132`. `alias.swatch.neutral` does not use `brand.neutral` |
+| Default stroke | `alias.swatch.neutral.500` | `alias.cool-neutral.700`, `#909397`. `alias.swatch.neutral` does not use `brand.neutral` |
 | Leading disc | color swatch | 24px, `brand.scale.24`. Step 500. Neutral. None is not offered |
 | Palette | `alias.swatch` step 500 | purple `#BF66FF`, sky `#66C7FF`, lime `#A5F075`, orange `#FFC066`, yellow `#F0DE75`, coral `#FF8F66`, tomato `#FF7066`, pink `#FF99BB` |
 | Custom disc | color swatch, custom | `EBCFFF` until custom is selected, then the picker color |
@@ -1654,7 +1654,7 @@ On the board, a corner rests on `default`. The pointer over that corner paints `
 
 Ticket NB-87. Code `src/components/NoodlePort.tsx`. The trial page is `?trial=noodle-port` and `#noodle-port`.
 
-A circle for a connection point. `size` picks the pair of circles. `state` picks which circle in that pair, and the paint. The stroke is drawn inside the circle, so the box stays the size below. `ObjectPorts` still paints the board ports in slate. This block is not on the board.
+A circle for a connection point. `size` picks the pair of circles. `state` picks which circle in that pair, and the paint. The stroke is drawn inside the circle, so the box stays the size below. On the board, `zone` and `target` are `md`. Both hover states are `lg`, with the 16px Lucide chevron centered in the 20px circle. The pointer stays the arrow. The 24px band, the copy, and the noodle drag are the port decision.
 
 | Piece | Token | Value |
 | --- | --- | --- |
@@ -1665,19 +1665,19 @@ A circle for a connection point. `size` picks the pair of circles. `state` picks
 | Size `lg`, `zone` and `target` | `brand.scale.16` | 16px circle |
 | Size `lg`, `zone-hover` and `hover` | `brand.scale.20` | 20px circle |
 | Corner radius | not a token | a full circle. No radius token is fully round |
-| Fill, `zone` | `mapped.surface.marker` | `#3B76AF` |
+| Fill, `zone` | `mapped.surface.marker` | `alias.primary.300`, `#92BFE9` |
 | Stroke, `zone` | `mapped.border.marker-light`, `alias.border-width.xsm` | `#FFFFFF`, 1px, drawn inside the circle |
-| Fill, `target` and `zone-hover` | none | the circle is empty |
+| Fill, `target` and `zone-hover` | `mapped.surface.marker-light` | `#FFFFFF`, `brand.foundation.white` |
 | Stroke, `target` and `zone-hover` | `mapped.border.marker`, `alias.border-width.xsm` | `#3B76AF`, 1px, drawn inside the circle |
 | Fill, `hover` | `mapped.surface.marker-hover` | `#4A94DB` |
 | Stroke, `hover` | none | no ring on top of the fill |
 | Arrow, `zone` and `target` | none | those states draw no arrow |
-| Arrow, `sm` | Lucide arrow for `side`, `brand.scale.8` | 8px icon, centered in the 12px circle |
-| Arrow, `md` | Lucide arrow for `side`, `brand.scale.12` | 12px icon, centered in the 16px circle |
-| Arrow, `lg` | Lucide arrow for `side`, `brand.scale.16` | 16px icon, centered in the 20px circle |
+| Arrow, `sm` | Lucide chevron for `side`, `brand.scale.8` | 8px icon, centered in the 12px circle |
+| Arrow, `md` | Lucide chevron for `side`, `brand.scale.12` | 12px icon, centered in the 16px circle |
+| Arrow, `lg` | Lucide chevron for `side`, `brand.scale.16` | 16px icon, centered in the 20px circle |
 | Arrow color, `zone-hover` | `mapped.icon.marker` | `#3B76AF` |
 | Arrow color, `hover` | `mapped.icon.marker-hover` | `#FFFFFF` |
-| Arrow stroke | not a token | Lucide’s own stroke, held near 1.3px at each icon size |
+| Arrow stroke | not a token | Lucide’s stroke of 2 on its 24-unit grid |
 | Shadow | not a token | the circle has no shadow |
 | Blur | not a token | excluded from the component |
 | Dot grid | not a token | excluded from the component |
@@ -1692,7 +1692,7 @@ Properties:
 | --- | --- | --- |
 | state | variant | `zone`, `target`, `zone-hover`, `hover` |
 | size | variant | `sm`, `md`, `lg`. The default is `sm` |
-| side | code | `top`, `right`, `bottom`, `left`. The default is `bottom`. The arrow points that way: `arrow-up`, `arrow-right`, `arrow-down`, `arrow-left` |
+| side | code | `top`, `right`, `bottom`, `left`. The default is `bottom`. The chevron points that way: `chevron-up`, `chevron-right`, `chevron-down`, `chevron-left` |
 
 Painted states: `zone`, `target`, `zone-hover`, and `hover`, at `sm`, `md`, and `lg`. Each side paints the same two arrow states.
 

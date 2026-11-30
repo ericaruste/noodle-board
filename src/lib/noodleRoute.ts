@@ -1,5 +1,5 @@
 import { Position } from "@xyflow/react";
-import type { NoodlePoint, NoodleShape } from "./noodleData";
+import type { NoodleArrow, NoodlePoint, NoodleShape } from "./noodleData";
 
 export type NoodleAnchor = {
   kind: "segment" | "curve";
@@ -313,6 +313,7 @@ function curveLayout(
   target: NoodlePoint,
   targetPosition: Position,
   curveOffset: number,
+  curveSlide: number,
 ): NoodleLayout {
   const dx = target.x - source.x;
   const dy = target.y - source.y;
@@ -320,10 +321,11 @@ function curveLayout(
   const nx = -dy / len;
   const ny = dx / len;
   const shift = curveOffset / 0.75;
+  const slide = Math.min(len * 0.45, Math.max(-len * 0.45, curveSlide)) / 0.75;
   const c1 = travel(source, sourcePosition, curveStub(source, sourcePosition, target, len));
   const c2 = travel(target, targetPosition, curveStub(target, targetPosition, source, len));
-  const control1 = { x: c1.x + nx * shift, y: c1.y + ny * shift };
-  const control2 = { x: c2.x + nx * shift, y: c2.y + ny * shift };
+  const control1 = { x: c1.x + nx * shift + ny * slide, y: c1.y + ny * shift - nx * slide };
+  const control2 = { x: c2.x + nx * shift + ny * slide, y: c2.y + ny * shift - nx * slide };
   const mid = cubicAt(source, control1, control2, target, 0.5);
   return {
     path: `M${source.x} ${source.y} C${control1.x} ${control1.y} ${control2.x} ${control2.y} ${target.x} ${target.y}`,
@@ -411,13 +413,15 @@ export function layoutNoodle(input: {
   targetPosition: Position;
   bends: NoodlePoint[];
   curveOffset: number;
+  /** Along-the-line slide. Missing means the bulge stays centered. */
+  curveSlide?: number;
   /** Visible canvas, in flow units. Elbows bend back inside it. */
   frame?: RouteFrame | null;
 }): NoodleLayout {
   const source = roundPoint(input.source);
   const target = roundPoint(input.target);
   if (input.shape === "curve") {
-    return curveLayout(source, input.sourcePosition, target, input.targetPosition, input.curveOffset);
+    return curveLayout(source, input.sourcePosition, target, input.targetPosition, input.curveOffset, input.curveSlide ?? 0);
   }
   const bends = input.bends.map(roundPoint);
   let points =
@@ -486,6 +490,48 @@ function translateSegment(points: NoodlePoint[], index: number, ox: number, oy: 
   return next;
 }
 
+/** How close, in screen pixels, a dragged handle jumps onto another handle. */
+export const HANDLER_SNAP_SCREEN = 8;
+
+/**
+ * Pull a segment drag onto another handle.
+ * A sideways drag lines up on x. An up-down drag lines up on y.
+ * `extra` holds the visible handle centers, including both ends of this noodle.
+ */
+export function snapSegmentDelta(
+  delta: number,
+  anchor: Pick<NoodleAnchor, "x" | "y" | "nx" | "ny" | "index">,
+  points: NoodlePoint[],
+  extra: number[],
+  tolerance: number,
+): number {
+  const across = Math.abs(anchor.nx) >= Math.abs(anchor.ny);
+  const sign = across ? anchor.nx : anchor.ny;
+  if (Math.abs(sign) < 0.2 || !(tolerance > 0)) return delta;
+  const start = across ? anchor.x : anchor.y;
+  const raw = start + sign * delta;
+  const targets = extra.slice();
+  for (let i = 0; i < points.length - 1; i += 1) {
+    if (i === anchor.index) continue;
+    const a = points[i];
+    const b = points[i + 1];
+    const vertical = Math.abs(a.x - b.x) <= Math.abs(a.y - b.y);
+    if (across && vertical) targets.push((a.x + b.x) / 2);
+    if (!across && !vertical) targets.push((a.y + b.y) / 2);
+  }
+  let best: number | null = null;
+  let bestDist = tolerance;
+  for (const at of targets) {
+    const dist = Math.abs(at - raw);
+    if (dist <= bestDist) {
+      bestDist = dist;
+      best = at;
+    }
+  }
+  if (best == null) return delta;
+  return (best - start) / sign;
+}
+
 /** Move one body segment perpendicular to itself. Both path ends stay put. */
 export function moveSegment(points: NoodlePoint[], index: number, ox: number, oy: number, shape: NoodleShape): NoodlePoint[] {
   if (points.length < 2 || index < 0 || index >= points.length - 1) return points;
@@ -508,4 +554,92 @@ export function moveSegment(points: NoodlePoint[], index: number, ox: number, oy
 export function bendsFromPoints(points: NoodlePoint[]): NoodlePoint[] {
   if (points.length <= 2) return [];
   return points.slice(1, -1).map(roundPoint);
+}
+
+/** Arrowhead size at the medium weight. Thinner and thicker lines scale from here. */
+const MARKER_AT_MEDIUM = 14;
+const MEDIUM_STROKE = 2;
+
+/**
+ * Where the stroke should disappear into the arrowhead, and how big the head is.
+ * The tip stays on the route end. The head grows and shrinks with the line weight.
+ */
+export function markerFit(kind: NoodleArrow, strokeWidth = MEDIUM_STROKE) {
+  const size = (MARKER_AT_MEDIUM * strokeWidth) / MEDIUM_STROKE;
+  if (kind === "none") return { refX: 14, inset: 0, size };
+  const tip = kind === "circle" ? 13 : 14;
+  const refX = kind === "circle" ? 8 : kind === "diamond" ? 9 : kind === "open" ? 12 : 8;
+  return { refX, inset: ((tip - refX) * size) / 16, size };
+}
+
+type PathCmd = { op: "M" | "L" | "Q" | "C"; n: number[] };
+
+function parsePath(d: string): PathCmd[] {
+  const cmds: PathCmd[] = [];
+  for (const match of d.matchAll(/([MLQC])([^MLQC]*)/gi)) {
+    const n = match[2].trim() === "" ? [] : match[2].trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    cmds.push({ op: match[1].toUpperCase() as PathCmd["op"], n });
+  }
+  return cmds;
+}
+
+function commandEnd(cmd: PathCmd) {
+  if (cmd.op === "C") return { x: cmd.n[4], y: cmd.n[5] };
+  if (cmd.op === "Q") return { x: cmd.n[2], y: cmd.n[3] };
+  return { x: cmd.n[0], y: cmd.n[1] };
+}
+
+/** Move `from` toward `toward`, but never past it. */
+function pullToward(from: { x: number; y: number }, toward: { x: number; y: number }, dist: number) {
+  const dx = from.x - toward.x;
+  const dy = from.y - toward.y;
+  const len = Math.hypot(dx, dy);
+  if (len < 0.5) return from;
+  const move = Math.min(dist, len * 0.85);
+  return { x: from.x - (dx / len) * move, y: from.y - (dy / len) * move };
+}
+
+function trimEnd(cmds: PathCmd[], inset: number) {
+  const last = cmds[cmds.length - 1];
+  const prev = commandEnd(cmds[cmds.length - 2]);
+  if (last.op === "C") {
+    const next = pullToward({ x: last.n[4], y: last.n[5] }, { x: last.n[2], y: last.n[3] }, inset);
+    last.n[4] = next.x;
+    last.n[5] = next.y;
+    return;
+  }
+  if (last.op === "Q") {
+    const next = pullToward({ x: last.n[2], y: last.n[3] }, { x: last.n[0], y: last.n[1] }, inset);
+    last.n[2] = next.x;
+    last.n[3] = next.y;
+    return;
+  }
+  const next = pullToward({ x: last.n[0], y: last.n[1] }, prev, inset);
+  last.n[0] = next.x;
+  last.n[1] = next.y;
+}
+
+function trimStart(cmds: PathCmd[], inset: number) {
+  const head = cmds[0];
+  const next = cmds[1];
+  const toward = { x: next.n[0], y: next.n[1] };
+  const moved = pullToward({ x: head.n[0], y: head.n[1] }, toward, inset);
+  head.n[0] = moved.x;
+  head.n[1] = moved.y;
+}
+
+function writePath(cmds: PathCmd[]) {
+  return cmds
+    .map((cmd) => `${cmd.op}${cmd.n.map((value) => Math.round(value * 100) / 100).join(" ")}`)
+    .join("");
+}
+
+/** Pull a drawn stroke back from either end so it tucks into the arrowhead. */
+export function trimPathEnds(d: string, startInset: number, endInset: number) {
+  if (!d || (startInset <= 0 && endInset <= 0)) return d;
+  const cmds = parsePath(d);
+  if (cmds.length < 2) return d;
+  if (endInset > 0) trimEnd(cmds, endInset);
+  if (startInset > 0) trimStart(cmds, startInset);
+  return writePath(cmds);
 }

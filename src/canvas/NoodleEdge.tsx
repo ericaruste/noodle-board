@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { BaseEdge, EdgeLabelRenderer, Position, useReactFlow, useStore, useStoreApi, type EdgeProps } from "@xyflow/react";
+import { BaseEdge, EdgeLabelRenderer, Position, useReactFlow, useStore, useStoreApi, type EdgeProps, type ReactFlowState } from "@xyflow/react";
 import { FloatingPanel, floatingSlot } from "../components/FloatingPanel";
+import { NoodleHandler } from "../components/NoodleHandler";
+import { portSpotPx } from "./NoodleResizer";
 import { layers } from "../lib/layers";
 import { ENDPOINT_TYPE, edgeAnchor, forwardEndDrag, knobOnRim, outward } from "../lib/noodleEnds";
 import { isSide, nodeBox, outlineRadius, resolveAttachments, routeEnd, sidePosition, type SideId } from "../lib/attachment";
@@ -16,7 +18,7 @@ import {
   type NoodleData,
 } from "../lib/noodleData";
 import { closeNoodleLabel, useNoodleLabelEditing } from "../lib/noodleLabel";
-import { bendsFromPoints, layoutNoodle, moveSegment, ROUTE_GAP, type FlowRect, type NoodleAnchor, type RouteFrame } from "../lib/noodleRoute";
+import { bendsFromPoints, HANDLER_SNAP_SCREEN, layoutNoodle, markerFit, moveSegment, ROUTE_GAP, snapSegmentDelta, trimPathEnds, type FlowRect, type NoodleAnchor, type RouteFrame } from "../lib/noodleRoute";
 import NoodleToolbar from "../toolbars/NoodleToolbar";
 import { dropDrawnNoodle, publishDrawnNoodle } from "../lib/drawnNoodle";
 import { NOODLE_TOOLBAR_GAP, placeNoodleToolbar, type ScreenRect } from "../toolbars/noodleToolbarPlace";
@@ -40,6 +42,31 @@ function sidePoint(
   const box = nodeBox(node);
   if (!box) return { x: fallbackX, y: fallbackY };
   return routeEnd(box, side, fraction ?? 0.5, outlineRadius(node.type, node.data, box), ROUTE_GAP);
+}
+
+/** x or y of every other noodle's handles, so a drag can line up with them. */
+function otherHandlerCoords(state: ReactFlowState, skipEdgeId: string, across: boolean, zoom: number) {
+  const radius = portSpotPx(zoom, "md") / 2;
+  const coords: number[] = [];
+  for (const edge of state.edges) {
+    if (edge.id === skipEdgeId) continue;
+    const data = readNoodle(edge.data);
+    for (const bend of data.bends) coords.push(across ? bend.x : bend.y);
+    const pushEnd = (nodeId: string, handle: string | null | undefined, fraction: number | undefined) => {
+      const node = state.nodeLookup.get(nodeId);
+      const origin = node?.internals?.positionAbsolute ?? node?.position;
+      if (!node || !origin) return;
+      const width = node.measured?.width ?? node.width ?? 0;
+      const height = node.measured?.height ?? node.height ?? 0;
+      const side = isSide(handle) ? handle : null;
+      const point = sidePoint(node, side, fraction, origin.x + width / 2, origin.y + height / 2);
+      const knob = side ? knobOnRim(point.x, point.y, sidePosition(side), radius) : { cx: point.x, cy: point.y };
+      coords.push(across ? knob.cx : knob.cy);
+    };
+    pushEnd(edge.source, edge.sourceHandle, data.sourceFraction);
+    pushEnd(edge.target, edge.targetHandle, data.targetFraction);
+  }
+  return coords;
 }
 
 const VIEW_MARGIN = 16;
@@ -171,7 +198,7 @@ function EndKnob({
   fraction?: number;
 }) {
   const store = useStoreApi();
-  const size = 14;
+  const size = useStore((state) => portSpotPx(state.transform[2] || 1, "md"));
   const { cx, cy } = knobOnRim(x, y, position, size / 2);
   return (
     <foreignObject x={cx - size / 2} y={cy - size / 2} width={size} height={size} className="noodle-end">
@@ -179,7 +206,11 @@ function EndKnob({
         role="button"
         aria-label={`Drag ${end} end`}
         className="noodle-end-dot nodrag nopan"
-        onPointerDown={(event) => {
+      >
+        <NoodleHandler
+          size="md"
+          style={{ width: "100%", height: "100%" }}
+          onPointerDown={(event) => {
           if (event.button !== 0) return;
           const anchor = edgeAnchor(edgeId, end);
           if (!(anchor instanceof Element)) return;
@@ -201,7 +232,8 @@ function EndKnob({
           event.stopPropagation();
           forwardEndDrag(anchor, event);
         }}
-      />
+        />
+      </div>
     </foreignObject>
   );
 }
@@ -536,17 +568,18 @@ function markerId(edgeId: string, end: "start" | "end") {
   return `noodle-${end}-${edgeId.replace(/[^A-Za-z0-9_-]/g, "")}`;
 }
 
-function MarkerDef({ id, kind, color }: { id: string; kind: NoodleArrow; color: string }) {
+function MarkerDef({ id, kind, color, strokeWidth }: { id: string; kind: NoodleArrow; color: string; strokeWidth: number }) {
   if (kind === "none") return null;
+  const fit = markerFit(kind, strokeWidth);
   const stroke = kind === "open" ? color : "none";
   const fill = kind === "open" ? "none" : color;
   return (
     <marker
       id={id}
       viewBox="0 0 16 16"
-      markerWidth="14"
-      markerHeight="14"
-      refX="14"
+      markerWidth={fit.size}
+      markerHeight={fit.size}
+      refX={fit.refX}
       refY="8"
       orient="auto-start-reverse"
       markerUnits="userSpaceOnUse"
@@ -567,17 +600,22 @@ function SegmentAnchor({
   anchor,
   points,
   data,
+  sourcePosition,
+  targetPosition,
 }: {
   edgeId: string;
   anchor: NoodleAnchor;
   points: { x: number; y: number }[];
   data: NoodleData;
+  sourcePosition: Position;
+  targetPosition: Position;
 }) {
   const { screenToFlowPosition } = useReactFlow();
+  const store = useStoreApi();
   const dataRef = useRef(data);
   dataRef.current = data;
-  const size = 12;
-  const cursor = Math.abs(anchor.nx) > Math.abs(anchor.ny) ? "ew-resize" : "ns-resize";
+  const size = useStore((state) => portSpotPx(state.transform[2] || 1, "sm"));
+  const cursor = anchor.kind === "curve" ? "move" : Math.abs(anchor.nx) > Math.abs(anchor.ny) ? "ew-resize" : "ns-resize";
 
   return (
     <foreignObject
@@ -592,28 +630,51 @@ function SegmentAnchor({
         aria-label="Drag segment"
         data-noodle-anchor
         className="noodle-anchor-dot nodrag nopan"
-        style={{ cursor, borderColor: data.color }}
-        onPointerDown={(event) => {
+        style={{ cursor }}
+      >
+        <NoodleHandler
+          size="sm"
+          style={{ width: "100%", height: "100%" }}
+          onPointerDown={(event) => {
           if (event.button !== 0) return;
           event.preventDefault();
           event.stopPropagation();
           const origin = screenToFlowPosition({ x: event.clientX, y: event.clientY });
           const startPoints = points.map((point) => ({ ...point }));
           const startOffset = dataRef.current.curveOffset;
+          const startSlide = dataRef.current.curveSlide;
           let took = false;
           const onMove = (move: PointerEvent) => {
             const flow = screenToFlowPosition({ x: move.clientX, y: move.clientY });
-            const delta = (flow.x - origin.x) * anchor.nx + (flow.y - origin.y) * anchor.ny;
-            if (Math.abs(delta) < 0.5) return;
+            const raw = (flow.x - origin.x) * anchor.nx + (flow.y - origin.y) * anchor.ny;
+            const along = anchor.kind === "curve" ? (flow.x - origin.x) * anchor.ny - (flow.y - origin.y) * anchor.nx : 0;
+            if (Math.abs(raw) < 0.5 && Math.abs(along) < 0.5) return;
             if (!took) {
               took = true;
               snapshotBoard();
             }
             const current = dataRef.current;
             if (anchor.kind === "curve") {
-              publishNoodle(edgeId, { ...current, curveOffset: Math.round((startOffset + delta) * 100) / 100 });
+              const dx = startPoints[startPoints.length - 1].x - startPoints[0].x;
+              const dy = startPoints[startPoints.length - 1].y - startPoints[0].y;
+              const limit = Math.hypot(dx, dy) * 0.45;
+              const slide = Math.min(limit, Math.max(-limit, startSlide + along));
+              publishNoodle(edgeId, {
+                ...current,
+                curveOffset: Math.round((startOffset + raw) * 100) / 100,
+                curveSlide: Math.round(slide * 100) / 100,
+              });
               return;
             }
+            const live = store.getState();
+            const zoom = live.transform[2] || 1;
+            const across = Math.abs(anchor.nx) >= Math.abs(anchor.ny);
+            const radius = portSpotPx(zoom, "md") / 2;
+            const sourceKnob = knobOnRim(startPoints[0].x, startPoints[0].y, sourcePosition, radius);
+            const targetKnob = knobOnRim(startPoints[startPoints.length - 1].x, startPoints[startPoints.length - 1].y, targetPosition, radius);
+            const handles = otherHandlerCoords(live, edgeId, across, zoom);
+            handles.push(across ? sourceKnob.cx : sourceKnob.cy, across ? targetKnob.cx : targetKnob.cy);
+            const delta = snapSegmentDelta(raw, anchor, startPoints, handles, HANDLER_SNAP_SCREEN / zoom);
             const nextPoints = moveSegment(startPoints, anchor.index, anchor.nx * delta, anchor.ny * delta, current.shape);
             publishNoodle(edgeId, { ...current, bends: bendsFromPoints(nextPoints) });
           };
@@ -624,7 +685,8 @@ function SegmentAnchor({
           window.addEventListener("pointermove", onMove);
           window.addEventListener("pointerup", onUp);
         }}
-      />
+        />
+      </div>
     </foreignObject>
   );
 }
@@ -632,6 +694,7 @@ function SegmentAnchor({
 export default function NoodleEdge(props: EdgeProps) {
   const sourceNode = useStore((state) => state.nodeLookup.get(props.source));
   const targetNode = useStore((state) => state.nodeLookup.get(props.target));
+  const connecting = useStore((state) => state.connection.inProgress || state.connectionClickStartHandle != null);
   const attachment = useStore((state) => {
     const found = resolveAttachments(state.edges).get(props.id);
     return `${found?.source ?? ""}|${found?.target ?? ""}`;
@@ -660,10 +723,14 @@ export default function NoodleEdge(props: EdgeProps) {
     targetPosition,
     bends: data.bends,
     curveOffset: data.curveOffset,
+    curveSlide: data.curveSlide,
   });
   const startId = markerId(props.id, "start");
   const endId = markerId(props.id, "end");
   const width = thicknessPx(data.thickness);
+  const startFit = markerFit(data.markerStart, width);
+  const endFit = markerFit(data.markerEnd, width);
+  const drawn = trimPathEnds(route.path, startFit.inset, endFit.inset);
   publishDrawnNoodle(props.id, route.path, width);
   useEffect(() => () => dropDrawnNoodle(props.id), [props.id]);
   const label = data.label.trim();
@@ -675,7 +742,6 @@ export default function NoodleEdge(props: EdgeProps) {
     wasSelected.current = Boolean(props.selected);
     if (editing && was && !props.selected) closeNoodleLabel(props.id);
   }, [editing, props.selected]);
-  const connecting = useStore((state) => state.connection.inProgress || state.connectionClickStartHandle != null);
   // Board units. Dividing by zoom holds a screen gap, so zooming out lifts the text off the stroke.
   const lift = 18;
   const guide = route.anchors[0];
@@ -689,28 +755,30 @@ export default function NoodleEdge(props: EdgeProps) {
         };
   const labelX = route.labelX + labelShift.x;
   const labelY = route.labelY + labelShift.y;
-  const toolbarHandles: FlowCircle[] = route.anchors.map((anchor) => ({ x: anchor.x, y: anchor.y, radius: 6 }));
+  const endPx = useStore((state) => portSpotPx(state.transform[2] || 1, "md"));
+  const bodyPx = useStore((state) => portSpotPx(state.transform[2] || 1, "sm"));
+  const toolbarHandles: FlowCircle[] = route.anchors.map((anchor) => ({ x: anchor.x, y: anchor.y, radius: bodyPx / 2 }));
   if (sourceType !== ENDPOINT_TYPE) {
-    const knob = knobOnRim(source.x, source.y, sourcePosition, 7);
-    toolbarHandles.push({ x: knob.cx, y: knob.cy, radius: 7 });
+    const knob = knobOnRim(source.x, source.y, sourcePosition, endPx / 2);
+    toolbarHandles.push({ x: knob.cx, y: knob.cy, radius: endPx / 2 });
   }
   if (targetType !== ENDPOINT_TYPE) {
-    const knob = knobOnRim(target.x, target.y, targetPosition, 7);
-    toolbarHandles.push({ x: knob.cx, y: knob.cy, radius: 7 });
+    const knob = knobOnRim(target.x, target.y, targetPosition, endPx / 2);
+    toolbarHandles.push({ x: knob.cx, y: knob.cy, radius: endPx / 2 });
   }
 
   return (
     <>
       <defs>
-        <MarkerDef id={startId} kind={data.markerStart} color={data.color} />
-        <MarkerDef id={endId} kind={data.markerEnd} color={data.color} />
+        <MarkerDef id={startId} kind={data.markerStart} color={data.color} strokeWidth={width} />
+        <MarkerDef id={endId} kind={data.markerEnd} color={data.color} strokeWidth={width} />
       </defs>
       {props.selected ? (
-        <path d={route.path} fill="none" stroke={data.color} strokeWidth={width + 6} strokeOpacity={0.18} strokeLinecap="round" />
+        <path d={drawn} fill="none" stroke={data.color} strokeWidth={width + 6} strokeOpacity={0.18} strokeLinecap="round" />
       ) : null}
       <BaseEdge
         id={props.id}
-        path={route.path}
+        path={drawn}
         style={{
           stroke: data.color,
           strokeWidth: width,
@@ -730,6 +798,8 @@ export default function NoodleEdge(props: EdgeProps) {
               anchor={anchor}
               points={route.points}
               data={data}
+              sourcePosition={sourcePosition}
+              targetPosition={targetPosition}
             />
           ))
         : null}

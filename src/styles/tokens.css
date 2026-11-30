@@ -203,10 +203,11 @@
   --alias-success-900: var(--brand-green-900);
   --alias-success-950: var(--brand-green-950);
   --mapped-surface-page: var(--brand-warm-gray-100);
+  --mapped-surface-marker-light: var(--brand-foundation-white);
   --mapped-icon-marker-hover: var(--brand-foundation-white);
   --mapped-border-marker-light: var(--brand-foundation-white);
   --alias-swatch-neutral-200: color-mix(in srgb, var(--alias-warm-neutral-100) 60%, transparent);
-  --alias-swatch-neutral-500: var(--alias-cool-neutral-900);
+  --alias-swatch-neutral-500: var(--alias-cool-neutral-700);
   --mapped-surface-action: color-mix(in srgb, var(--alias-primary-50) 0%, transparent);
   --mapped-surface-action-solid: var(--alias-cool-neutral-50);
   --mapped-surface-action-hover: var(--alias-primary-50);
@@ -217,7 +218,7 @@
   --mapped-surface-error: color-mix(in srgb, var(--alias-error-50) 0%, transparent);
   --mapped-surface-error-hover: var(--alias-error-50);
   --mapped-surface-default: color-mix(in srgb, var(--alias-cool-neutral-200) 60%, transparent);
-  --mapped-surface-marker: var(--alias-primary-600);
+  --mapped-surface-marker: var(--alias-primary-300);
   --mapped-surface-marker-hover: var(--alias-primary-500);
   --mapped-text-action: var(--alias-cool-neutral-900);
   --mapped-text-action-hover: var(--alias-primary-800);

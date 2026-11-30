@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, type LucideIcon } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, type LucideIcon } from "lucide-react";
 import type { SideId } from "../lib/attachment";
 
 export type NoodlePortState = "zone" | "target" | "zone-hover" | "hover";
@@ -24,32 +24,27 @@ const circleClass: Record<NoodlePortSize, Record<"dot" | "hover", string>> = {
   lg: { dot: "size-brand-scale-16", hover: "size-brand-scale-20" },
 };
 
+/** Lucide chevron, 4px smaller than the hover circle. A chevron is balanced, so it sits in the middle without a nudge. */
 const arrowClass: Record<NoodlePortSize, string> = {
   sm: "size-brand-scale-8",
   md: "size-brand-scale-12",
   lg: "size-brand-scale-16",
 };
 
-/** Lucide stroke in its 24-unit grid, chosen so the line stays about 1.3px at each icon size. */
-const arrowStroke: Record<NoodlePortSize, number> = {
-  sm: 4,
-  md: 3,
-  lg: 2,
-};
-
 const paint: Record<NoodlePortState, string> = {
   zone: "bg-mapped-surface-marker [box-shadow:inset_0_0_0_var(--alias-border-width-xsm)_var(--mapped-border-marker-light)]",
-  target: "[box-shadow:inset_0_0_0_var(--alias-border-width-xsm)_var(--mapped-border-marker)]",
+  target:
+    "bg-mapped-surface-marker-light [box-shadow:inset_0_0_0_var(--alias-border-width-xsm)_var(--mapped-border-marker)]",
   "zone-hover":
-    "text-mapped-icon-marker [box-shadow:inset_0_0_0_var(--alias-border-width-xsm)_var(--mapped-border-marker)]",
+    "bg-mapped-surface-marker-light text-mapped-icon-marker [box-shadow:inset_0_0_0_var(--alias-border-width-xsm)_var(--mapped-border-marker)]",
   hover: "bg-mapped-surface-marker-hover text-mapped-icon-marker-hover",
 };
 
 const arrowForSide: Record<SideId, LucideIcon> = {
-  top: ArrowUp,
-  right: ArrowRight,
-  bottom: ArrowDown,
-  left: ArrowLeft,
+  top: ChevronUp,
+  right: ChevronRight,
+  bottom: ChevronDown,
+  left: ChevronLeft,
 };
 
 const drawsArrow = new Set<NoodlePortState>(["zone-hover", "hover"]);
@@ -74,10 +69,10 @@ export function NoodlePort({
       data-side={side}
       data-size={size}
       style={style}
-      className={`inline-flex shrink-0 items-center justify-center rounded-full ${circleClass[size][circleKind(state)]} ${paint[state]} ${className}`}
+      className={`relative inline-flex shrink-0 items-center justify-center rounded-full ${circleClass[size][circleKind(state)]} ${paint[state]} ${className}`}
     >
       {drawsArrow.has(state) ? (
-        <Arrow className={`${arrowClass[size]} shrink-0`} strokeWidth={arrowStroke[size]} aria-hidden />
+        <Arrow className={`block shrink-0 ${arrowClass[size]}`} strokeWidth={2} aria-hidden />
       ) : null}
     </span>
   );

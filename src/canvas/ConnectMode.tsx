@@ -9,15 +9,17 @@ import {
 } from "@xyflow/react";
 import { layers } from "../lib/layers";
 import { DEFAULT_NOODLE_COLOR } from "../lib/noodleData";
-import { layoutNoodle } from "../lib/noodleRoute";
+import { layoutNoodle, markerFit, trimPathEnds } from "../lib/noodleRoute";
 import { forwardEndDrag } from "../lib/noodleEnds";
 import { clearEdgeSelection, clientToFlow, landingGeometry, nearestHandleOnNode, placeHandle, portAtClient, portGeometry, portOnBand, syncPlacedHandles } from "./PortMagnet";
 import { isSide, sameAttachmentPoint } from "../lib/attachment";
 import { armClickSwallow, beginPortGesture, clearConnectionOrigin, consumePortGesture, getConnectionOrigin, getHoverTarget, holdSelection, notePortRelease, setConnectionOrigin, setHotPort } from "../lib/portHot";
+import type { SideId } from "../lib/attachment";
 
 type ConnectModeProps = {
   active: boolean;
   onConnect: (connection: Connection) => void;
+  onPortDuplicate: (port: { nodeId: string; handleId: SideId }) => void;
   isValidConnection: (connection: Connection) => boolean;
 };
 
@@ -38,14 +40,16 @@ function blockedTarget(target: Element) {
   );
 }
 
-export default function ConnectMode({ active, onConnect, isValidConnection }: ConnectModeProps) {
+export default function ConnectMode({ active, onConnect, onPortDuplicate, isValidConnection }: ConnectModeProps) {
   const store = useStoreApi();
   const start = useStore((state) => state.connectionClickStartHandle);
   const dragging = useStore((state) => state.connection.inProgress);
   const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
   const onConnectRef = useRef(onConnect);
+  const onPortDuplicateRef = useRef(onPortDuplicate);
   const isValidRef = useRef(isValidConnection);
   onConnectRef.current = onConnect;
+  onPortDuplicateRef.current = onPortDuplicate;
   isValidRef.current = isValidConnection;
 
   useEffect(() => {
@@ -100,11 +104,11 @@ export default function ConnectMode({ active, onConnect, isValidConnection }: Co
       if (!handleId || !isSide(handleId)) return;
       const pin = { nodeId, handleId, fraction: completing ? fraction : 0.5 };
       if (!armed || armed.nodeId === nodeId) {
-        setConnectionOrigin(pin);
-        setHotPort(pin);
-        syncPlacedHandles(state);
-        store.setState({ connectionClickStartHandle: { nodeId, id: handleId, type: "source" } });
-        setPointer({ x: event.clientX, y: event.clientY });
+        store.setState({ connectionClickStartHandle: null });
+        clearConnectionOrigin();
+        setHotPort(null);
+        setPointer(null);
+        if (isSide(current.handleId)) onPortDuplicateRef.current({ nodeId, handleId: current.handleId });
         return;
       }
       setHotPort(pin);
@@ -263,11 +267,11 @@ function ConnectPreview({
     <ViewportPortal>
       <svg className="noodle-connect-preview" style={{ zIndex: layers.canvas }} aria-hidden>
         <defs>
-          <marker id="noodle-connect-preview-arrow" viewBox="0 0 16 16" markerWidth="14" markerHeight="14" refX="14" refY="8" orient="auto" markerUnits="userSpaceOnUse">
+          <marker id="noodle-connect-preview-arrow" viewBox="0 0 16 16" markerWidth="14" markerHeight="14" refX={markerFit("arrow").refX} refY="8" orient="auto" markerUnits="userSpaceOnUse">
             <path d="M2 2.5 14 8 2 13.5 5.2 8Z" fill={DEFAULT_NOODLE_COLOR} />
           </marker>
         </defs>
-        <path d={path} fill="none" stroke={DEFAULT_NOODLE_COLOR} strokeWidth={2} markerEnd="url(#noodle-connect-preview-arrow)" />
+        <path d={trimPathEnds(path, 0, markerFit("arrow").inset)} fill="none" stroke={DEFAULT_NOODLE_COLOR} strokeWidth={2} markerEnd="url(#noodle-connect-preview-arrow)" />
       </svg>
     </ViewportPortal>
   );

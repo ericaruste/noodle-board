@@ -89,6 +89,7 @@ Each component is a ticket. The title is the component name, the parent is NB-E6
 53. **Group src into folders by role** — NB-85 (`src/` splits into `components/`, `toolbars/`, `canvas/`, `hooks/`, and `lib/`, with no change inside any file beyond its imports). Starts after NB-84 is on `phase-2`.
 54. **Resize handler** — NB-86 (`handler/resize` is a 12px rounded square for a canvas corner, with the thumb’s fill, inside stroke, and outside ring; selected uses the ring the thumb calls pressed). A selected element and a group box use that square on each corner. The trial still shows the four states. Follows the thumb from NB-53.
 55. **Noodle port** — NB-87 (`port` is an 8px dot for `zone` and `target`, and a 12px circle for `zone-hover` and `hover`, painted with the marker tokens; the two hover states draw a down arrow). This ticket also lands the six marker tokens. The trial leaves the board ports unchanged.
+56. **Noodle handler** — NB-88 (a selected noodle uses its own handle: `md` at the ends, `sm` on the line, a resting ring, and a filled dot for hover and press). Dragging a handle on the line snaps to the other handles. A curve handle also slides sideways. The arrowhead hides the stroke, the open arrow meets the line, and the head scales with thin, medium, and thick. Follows the noodle port from NB-87.
 
 NB-11 can ship with Sticky / Image / Delete and enable Text / Shape / Arrow as those tickets complete.
 

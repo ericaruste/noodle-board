@@ -235,7 +235,7 @@ export default function GroupSelection() {
           <svg className="noodle-selection-stroke" width="100%" height="100%" aria-hidden>
             <rect width="100%" height="100%" />
           </svg>
-          {hideChrome ? null : <ResizeHandles onPointerDown={onHandleDown} />}
+          {hideChrome || model.kind === "noodle" ? null : <ResizeHandles onPointerDown={onHandleDown} />}
         </div>,
         viewport,
       )}

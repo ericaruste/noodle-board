@@ -169,10 +169,41 @@ body,
 /* Ports sit outside the resize strip so they do not cover the border. */
 .noodle-node .react-flow__handle {
   z-index: 3;
-  width: var(--noodle-port-size, 10px);
-  height: var(--noodle-port-size, 10px);
+  width: calc(var(--noodle-port-size, 8px) * 1.5);
+  height: calc(var(--noodle-port-size, 8px) * 1.5);
   min-width: 0;
   min-height: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  cursor: default;
+}
+
+.noodle-node .react-flow__handle.connectionindicator {
+  cursor: default;
+}
+
+.noodle-node .react-flow__handle:has([data-noodle-port][data-state="zone-hover"]),
+.noodle-node .react-flow__handle:has([data-noodle-port][data-state="hover"]) {
+  width: calc(var(--noodle-port-size, 8px) * 2.5);
+  height: calc(var(--noodle-port-size, 8px) * 2.5);
+}
+
+.noodle-node .react-flow__handle [data-noodle-port] {
+  pointer-events: none;
+  transform: scale(calc(var(--noodle-port-size, 8px) / 8px));
+}
+
+.noodle-port-ghost {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid rgba(51, 65, 85, 0.35);
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .noodle-node .react-flow__handle-top {
@@ -319,8 +350,10 @@ body,
   pointer-events: none;
 }
 
-/* Above noodles, which paint on the canvas layer. The ports stay clickable when a stroke runs through them. */
-.noodle-solo .react-flow__node.selected {
+/* Above noodles, which paint on the canvas layer. The ports stay clickable when a stroke runs through them.
+   A landing target is not selected, so the same layer has to follow the visible ports. */
+.noodle-solo .react-flow__node.selected,
+.react-flow__node:has(.react-flow__handle.noodle-ports-show) {
   z-index: var(--noodle-layer-selection) !important;
 }
 
@@ -365,18 +398,14 @@ body,
 
 .noodle-end-dot {
   box-sizing: border-box;
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  border: 2px solid #334155;
+  width: 100%;
+  height: 100%;
+  display: flex;
   background: transparent;
+  border: none;
+  padding: 0;
   pointer-events: auto;
   cursor: grab;
-}
-
-.noodle-end-dot:hover,
-.noodle-end-dot:active {
-  background: #334155;
 }
 
 .react-flow__edgeupdater {
@@ -388,9 +417,12 @@ body,
   box-sizing: border-box;
   width: 14px;
   height: 14px;
-  border-radius: 999px;
-  border: 2px solid #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
   background: transparent;
+  border: none;
   cursor: grab;
 }
 
@@ -399,10 +431,6 @@ body,
   pointer-events: none;
 }
 
-.noodle-endpoint-selected:hover,
-.noodle-endpoint-selected:active {
-  background: #334155;
-}
 
 .react-flow__node-endpoint {
   cursor: grab;
@@ -434,10 +462,9 @@ body,
 
 .noodle-node .react-flow__handle.clickconnecting {
   opacity: 1;
-  background: #0f172a;
-  width: calc(var(--noodle-port-size, 10px) * 1.45);
-  height: calc(var(--noodle-port-size, 10px) * 1.45);
-  box-shadow: 0 0 0 4px rgba(51, 65, 85, 0.35);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .noodle-port-marker {
@@ -470,20 +497,9 @@ body,
 .noodle-node .react-flow__handle.noodle-port-outline,
 .noodle-node .react-flow__handle.noodle-port-fill {
   opacity: 1;
-  box-sizing: border-box;
-}
-
-.noodle-node .react-flow__handle.noodle-port-outline {
-  background: #fff;
-  border: 2px solid #334155;
-}
-
-.noodle-node .react-flow__handle.noodle-port-fill {
-  background: #0f172a;
-  border: 2px solid #0f172a;
-  width: calc(var(--noodle-port-size, 10px) * 1.7);
-  height: calc(var(--noodle-port-size, 10px) * 1.7);
-  box-shadow: 0 0 0 3px rgba(51, 65, 85, 0.28);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .noodle-align-guides {
@@ -538,18 +554,14 @@ body,
 
 .noodle-anchor-dot {
   box-sizing: border-box;
-  width: 12px;
-  height: 12px;
-  border-radius: 999px;
-  border: 2px solid #334155;
-  background: #fff;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  background: transparent;
+  border: none;
+  padding: 0;
   pointer-events: auto;
   touch-action: none;
-}
-
-.noodle-anchor-dot:hover,
-.noodle-anchor-dot:active {
-  background: #334155;
 }
 
 .noodle-edge-label {

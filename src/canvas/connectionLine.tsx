@@ -1,7 +1,9 @@
 import { useStore, type ConnectionLineComponentProps, type Node } from "@xyflow/react";
 import { landingGeometry } from "./PortMagnet";
+import { portRadius } from "./NoodleResizer";
 import { DEFAULT_NOODLE_COLOR } from "../lib/noodleData";
-import { layoutNoodle } from "../lib/noodleRoute";
+import { pointBeyond } from "../lib/noodleEnds";
+import { layoutNoodle, markerFit, trimPathEnds } from "../lib/noodleRoute";
 import { getHoverTarget, useHoverTarget } from "../lib/portHot";
 
 /** Preview follows the landing point. The raw pointer is never the end while a landing is active. */
@@ -14,6 +16,7 @@ export default function NoodleConnectionLine({
   toPosition,
 }: ConnectionLineComponentProps<Node>) {
   const hover = useHoverTarget();
+  const zoom = useStore((state) => state.transform[2] || 1);
   const landing = useStore((state) => {
     const current = getHoverTarget();
     if (!current) return "";
@@ -30,9 +33,10 @@ export default function NoodleConnectionLine({
     targetY = Number(y);
     targetPosition = position as typeof toPosition;
   }
+  const source = pointBeyond(fromX, fromY, fromPosition, portRadius(zoom, "lg"));
   const path = layoutNoodle({
     shape: "elbow",
-    source: { x: fromX, y: fromY },
+    source,
     target: { x: targetX, y: targetY },
     sourcePosition: fromPosition,
     targetPosition,
@@ -47,7 +51,7 @@ export default function NoodleConnectionLine({
           viewBox="0 0 16 16"
           markerWidth="14"
           markerHeight="14"
-          refX="14"
+          refX={markerFit("arrow").refX}
           refY="8"
           orient="auto"
           markerUnits="userSpaceOnUse"
@@ -56,7 +60,7 @@ export default function NoodleConnectionLine({
         </marker>
       </defs>
       <path
-        d={path}
+        d={trimPathEnds(path, 0, markerFit("arrow").inset)}
         fill="none"
         stroke={DEFAULT_NOODLE_COLOR}
         strokeWidth={2}

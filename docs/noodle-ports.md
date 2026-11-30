@@ -1,5 +1,9 @@
 # Noodle ports
 
+The board paints `NoodlePort` (`src/components/NoodlePort.tsx`) on the four sides of a selected element. Resting is the filled dot (`zone`). The 24px band outside an edge outlines the arrow (`zone-hover`). The arrow itself fills (`hover`), previews a copy, and a click duplicates. A press that moves draws a noodle. While that noodle is dragging, the element under the pointer shows empty rings (`target`), and the ring under the pointer fills (`zone`). The behavior is [Noodle port duplicates and connects](../../general/decisions/2026-11-29-noodle-port-duplicate-and-connect.md).
+
+The notes below describe the previous slate dots. Where they disagree with the paragraph above, the paragraph above is the current board.
+
 How the small dots on a selected node are drawn, when they show, and what a press or drag does. There is no arrow button and no duplicate button on a port. An arrow is only the noodle preview. Duplicate is Ctrl+D or Alt-drag of the node body.
 
 Code names: `sticky`, `image`, `text`, and `shape` with kinds `rect` (Rectangle; a square only when width equals height), `round-rect`, `ellipse` (Ellipse; a circle only when width equals height), `triangle`, and `diamond`. Endpoint nodes are not these ports.

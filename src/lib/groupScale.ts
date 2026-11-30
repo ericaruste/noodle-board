@@ -229,6 +229,7 @@ export function applyGroupScale(
     const chordX = Math.abs(start.targetPoint.x - start.sourcePoint.x);
     const chordY = Math.abs(start.targetPoint.y - start.sourcePoint.y);
     const perp = chordX >= chordY ? scaled.sy : scaled.sx;
+    const along = chordX >= chordY ? scaled.sx : scaled.sy;
     let targetHandle = start.targetHandle;
     let targetFraction = start.data.targetFraction;
     if (!start.targetMoves && start.targetBox && isSide(start.targetHandle)) {
@@ -241,6 +242,7 @@ export function applyGroupScale(
       ...start.data,
       bends: start.data.bends.map((point) => scalePoint(point, scaled.anchor, scaled.sx, scaled.sy)),
       curveOffset: start.data.curveOffset * perp,
+      curveSlide: start.data.curveSlide * along,
       targetFraction,
     };
     edgesChanged = true;

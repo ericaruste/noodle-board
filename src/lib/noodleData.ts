@@ -27,6 +27,8 @@ export type NoodleData = {
   bends: NoodlePoint[];
   /** Perpendicular push of a curve's midpoint, in flow units. */
   curveOffset: number;
+  /** Slide of a curve's midpoint along the line between its ends. 0 keeps the bulge centered. */
+  curveSlide: number;
   /** 0–1 along `sourceHandle`. The origin is the side midpoint; any other value snaps back to 0.5. */
   sourceFraction?: number;
   /** 0–1 along `targetHandle`. The drop point. Missing means the midpoint. */
@@ -65,7 +67,7 @@ const ARROW_SET = new Set<string>(NOODLE_ARROWS);
 
 export const NOODLE_EDGE_EVENT = "noodle-update-edge";
 
-/** `alias.swatch.neutral.500`, which is `alias.cool-neutral.900`. */
+/** `alias.swatch.neutral.500`, which is `alias.cool-neutral.700`. */
 export const DEFAULT_NOODLE_COLOR = `#${NEUTRAL_SWATCH_HEX[500]}`;
 
 export function defaultNoodleData(): NoodleData {
@@ -79,6 +81,7 @@ export function defaultNoodleData(): NoodleData {
     markerEnd: "arrow",
     bends: [],
     curveOffset: 0,
+    curveSlide: 0,
   };
 }
 
@@ -126,6 +129,8 @@ export function readNoodle(data: unknown): NoodleData {
   const color = typeof record.color === "string" && /^#[0-9a-fA-F]{6}$/.test(record.color) ? record.color : DEFAULT_NOODLE_COLOR;
   const curveOffset =
     typeof record.curveOffset === "number" && Number.isFinite(record.curveOffset) ? record.curveOffset : 0;
+  const curveSlide =
+    typeof record.curveSlide === "number" && Number.isFinite(record.curveSlide) ? record.curveSlide : 0;
   const label = typeof record.label === "string" ? record.label.slice(0, 160) : "";
   return {
     color,
@@ -137,6 +142,7 @@ export function readNoodle(data: unknown): NoodleData {
     markerEnd: oneOf(record.markerEnd, ARROW_SET, "arrow"),
     bends: readBends(record.bends),
     curveOffset,
+    curveSlide,
     sourceFraction: readFraction(record.sourceFraction),
     targetFraction: readFraction(record.targetFraction),
   };
@@ -152,6 +158,7 @@ export function sameNoodle(a: NoodleData, b: NoodleData) {
     a.markerStart !== b.markerStart ||
     a.markerEnd !== b.markerEnd ||
     a.curveOffset !== b.curveOffset ||
+    a.curveSlide !== b.curveSlide ||
     a.sourceFraction !== b.sourceFraction ||
     a.targetFraction !== b.targetFraction ||
     a.bends.length !== b.bends.length

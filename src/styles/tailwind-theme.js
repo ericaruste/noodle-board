@@ -258,6 +258,7 @@ export default {
         "error-hover": "var(--mapped-surface-error-hover)",
         "marker": "var(--mapped-surface-marker)",
         "marker-hover": "var(--mapped-surface-marker-hover)",
+        "marker-light": "var(--mapped-surface-marker-light)",
         "page": "var(--mapped-surface-page)"
       },
       "text": {

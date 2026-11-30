@@ -36,6 +36,14 @@ export function outward(fromX: number, fromY: number, toX: number, toY: number):
   return dy >= 0 ? Side.Bottom : Side.Top;
 }
 
+/** Step out from a port center, along the side it faces, to the outside edge. */
+export function pointBeyond(x: number, y: number, position: Position, distance: number) {
+  if (position === Side.Left) return { x: x - distance, y };
+  if (position === Side.Right) return { x: x + distance, y };
+  if (position === Side.Top) return { x, y: y - distance };
+  return { x, y: y + distance };
+}
+
 /** Center a knob so its rim, not its middle, sits on the noodle tip. */
 export function knobOnRim(x: number, y: number, position: Position, radius: number) {
   if (position === Side.Left) return { cx: x + radius, cy: y };

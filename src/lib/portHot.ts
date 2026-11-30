@@ -15,8 +15,12 @@ export type ConnectionOrigin = { nodeId: string; handleId: string; fraction: num
 
 export type HandlePlacement = { fraction: number; hot: boolean };
 
+/** Pointer over a selected element's port. `band` is the 24px strip. `arrow` is the port itself. */
+export type PortCue = { nodeId: string; side: SideId; level: "band" | "arrow" };
+
 let current: HotPort | null = null;
 let hover: HoverTarget | null = null;
+let cue: PortCue | null = null;
 /** Element whose four side ports are visible. Null hides every idle port. */
 let portsElementId: string | null = null;
 let origin: ConnectionOrigin | null = null;
@@ -47,6 +51,10 @@ function sameOrigin(a: ConnectionOrigin | null, b: ConnectionOrigin | null) {
   return a?.nodeId === b?.nodeId && a?.handleId === b?.handleId && a?.fraction === b?.fraction;
 }
 
+function sameCue(a: PortCue | null, b: PortCue | null) {
+  return a?.nodeId === b?.nodeId && a?.side === b?.side && a?.level === b?.level;
+}
+
 export function getHotPort() {
   return current;
 }
@@ -75,6 +83,13 @@ export function setDragFeedback(nextHover: HoverTarget | null, nextHot: HotPort 
   emit();
 }
 
+/** Outlined arrow in the band, or the filled arrow on the port. `null` is the resting dot. */
+export function setPortCue(next: PortCue | null) {
+  if (sameCue(cue, next)) return;
+  cue = next;
+  emit();
+}
+
 /** Four side ports for the element under the pointer. `null` hides them. */
 export function setPortsElement(next: string | null) {
   if (portsElementId === next) return;
@@ -92,8 +107,8 @@ export function swallowsClick() {
 }
 
 /**
- * A port press starts a connect. The click that follows pointerup lands on the
- * noodle, because the noodle is painted above the port. That click stays part
+ * A port press starts a connect. The click that follows pointerup can land on
+ * the noodle beside the port. That click stays part
  * of the gesture until it arrives, so it cannot select the noodle.
  */
 export function beginPortGesture() {
@@ -228,6 +243,36 @@ function placementFor(nodeId: string, handleId: string): HandlePlacement | null 
 
 function samePlacement(a: HandlePlacement | null, b: HandlePlacement | null) {
   return a?.hot === b?.hot && a?.fraction === b?.fraction;
+}
+
+export function usePortCue() {
+  const [value, setValue] = useState<PortCue | null>(() => cue);
+
+  useEffect(() => {
+    const sync = () => setValue((prev) => (sameCue(prev, cue) ? prev : cue));
+    listeners.add(sync);
+    sync();
+    return () => {
+      listeners.delete(sync);
+    };
+  }, []);
+
+  return value;
+}
+
+export function useConnectionOrigin() {
+  const [value, setValue] = useState<ConnectionOrigin | null>(() => origin);
+
+  useEffect(() => {
+    const sync = () => setValue((prev) => (sameOrigin(prev, origin) ? prev : origin));
+    listeners.add(sync);
+    sync();
+    return () => {
+      listeners.delete(sync);
+    };
+  }, []);
+
+  return value;
 }
 
 export function useHoverTarget() {

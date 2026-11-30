@@ -80,10 +80,11 @@ import NoodleEdge from "./canvas/NoodleEdge";
 import ConnectMode from "./canvas/ConnectMode";
 import NoodleConnectionLine from "./canvas/connectionLine";
 import PortMagnet, { dragKind, hoverForRelease, nearestHandleOnNode, nearestPort, pointerToFlow, portAtClient, portFromHover } from "./canvas/PortMagnet";
-import { isSide, reflowAttachments, sameAttachmentPoint, sameFraction } from "./lib/attachment";
+import { isSide, nodeBox, reflowAttachments, sameAttachmentPoint, sameFraction } from "./lib/attachment";
 import { DEFAULT_NOODLE_COLOR, NOODLE_EDGE_EVENT, applyNoodleData, defaultNoodleData, noodleStrokeStyle, readNoodle } from "./lib/noodleData";
 import { closeNoodleLabel, noodleLabelEditingId, openNoodleLabel, releaseNoodleLabel } from "./lib/noodleLabel";
-import { armClickSwallow, clearConnectionOrigin, clearReleaseLanding, getHotPort, holdSelection, selectionHeld, setArrowTool, setConnectionOrigin, setHotPort, type HoverTarget } from "./lib/portHot";
+import { armClickSwallow, clearConnectionOrigin, clearReleaseLanding, getHotPort, holdSelection, selectionHeld, setArrowTool, setConnectionOrigin, setHotPort, setPortCue, type HoverTarget } from "./lib/portHot";
+import { placePortCopy, sideFacing } from "./lib/portSpawn";
 import {
   END_RADIUS,
   ENDPOINT_SIZE,
@@ -1998,6 +1999,59 @@ function Board() {
     repeatRef.current = { ids: new Set(result.cloneIds), birth: result.birth, step };
   }, [takeSnapshot]);
 
+  const duplicateFromPort = useCallback(
+    (port: { nodeId: string; handleId: string }) => {
+      if (!isSide(port.handleId)) return;
+      const source = nodesRef.current.find((node) => node.id === port.nodeId && node.type !== ENDPOINT_TYPE);
+      const flowNode = store.getState().nodeLookup.get(port.nodeId);
+      const box = nodeBox(flowNode);
+      if (!source || !box) return;
+      const obstacles = [];
+      for (const node of store.getState().nodeLookup.values()) {
+        if (node.id === source.id || node.type === ENDPOINT_TYPE) continue;
+        const other = nodeBox(node);
+        if (other) obstacles.push(other);
+      }
+      const spot = placePortCopy(box, { width: box.width, height: box.height }, port.handleId, obstacles);
+      const delta = { x: spot.x - box.x, y: spot.y - box.y };
+      const result = duplicateGraph(nodesRef.current, edgesRef.current, new Set([source.id]), delta, true);
+      const cloneId = result?.cloneIds[0];
+      if (!result || !cloneId) return;
+      const facing = sideFacing(box, { x: spot.x, y: spot.y, width: box.width, height: box.height });
+      const data = defaultNoodleData();
+      data.sourceFraction = 0.5;
+      data.targetFraction = 0.5;
+      const edge = applyNoodleData(
+        {
+          id: `noodle-${crypto.randomUUID()}`,
+          source: source.id,
+          sourceHandle: port.handleId,
+          target: cloneId,
+          targetHandle: facing,
+          ...defaultEdgeOptions,
+          type: "smoothstep",
+          zIndex: layers.canvas,
+        },
+        data,
+      );
+      takeSnapshot();
+      const nextNodes = [
+        ...nodesRef.current.map((node) => (node.selected ? { ...node, selected: false } : node)),
+        ...result.nodes,
+      ];
+      const nextEdges = reflowAttachments([
+        ...edgesRef.current.map((item) => (item.selected ? { ...item, selected: false } : item)),
+        edge,
+      ]);
+      nodesRef.current = nextNodes;
+      edgesRef.current = nextEdges;
+      setNodes(nextNodes);
+      setEdges(nextEdges);
+      setPortCue(null);
+    },
+    [store, takeSnapshot],
+  );
+
   const pasteSelection = useCallback(() => {
     const clip = clipboardRef.current;
     if (!clip) return false;
@@ -2404,7 +2458,7 @@ function Board() {
             </button>
           </div>
         ) : null}
-        <PortMagnet connectMode={connectMode} canStart={tool !== "hand" && !spaceHeld && !placement} />
+        <PortMagnet connectMode={connectMode} canStart={tool !== "hand" && !spaceHeld && !placement} onPortDuplicate={duplicateFromPort} />
         <ReactFlow
           style={{ "--noodle-layer-selection": layers.selection } as CSSProperties}
           className={[connectMode ? "noodle-connect" : "", tool === "hand" || spaceHeld ? "noodle-hand" : "", selectedObjectCount(nodes, edges) === 1 ? "noodle-solo" : ""].filter(Boolean).join(" ") || undefined}
@@ -2578,7 +2632,7 @@ function Board() {
             bgColor="transparent"
             maskColor="rgba(28, 25, 23, 0.12)"
           />
-          <ConnectMode active={connectMode && !spaceHeld} onConnect={onConnect} isValidConnection={isValidConnection} />
+          <ConnectMode active={connectMode && !spaceHeld} onConnect={onConnect} onPortDuplicate={duplicateFromPort} isValidConnection={isValidConnection} />
         </ReactFlow>
         <Toolbar
           tool={tool}

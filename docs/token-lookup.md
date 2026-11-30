@@ -62,8 +62,9 @@ Shadows, frosted glass, and the dot grid are not listed. Paragraph spacing is no
 | #F6F9FD / 60% | `bg-mapped-surface-default` | `mapped.surface.default` | color |
 | #F1DEE0 / 0% | `bg-mapped-surface-error` | `mapped.surface.error` | color |
 | #F1DEE0 | `bg-mapped-surface-error-hover` | `mapped.surface.error-hover` | color |
-| #3B76AF | `bg-mapped-surface-marker` | `mapped.surface.marker` | color |
+| #92BFE9 | `bg-mapped-surface-marker` | `mapped.surface.marker` | color |
 | #4A94DB | `bg-mapped-surface-marker-hover` | `mapped.surface.marker-hover` | color |
+| #FFFFFF | `bg-mapped-surface-marker-light` | `mapped.surface.marker-light` | color |
 | #FDFBF7 | `bg-mapped-surface-page` | `mapped.surface.page` | color |
 | #303132 | `text-mapped-text-action` | `mapped.text.action` | color |
 | #1E3B58 | `text-mapped-text-action-hover` | `mapped.text.action-hover` | color |
@@ -147,7 +148,7 @@ Shadows, frosted glass, and the dot grid are not listed. Paragraph spacing is no
 | #E9FFDB | `var(--alias-swatch-lime-200)` | `alias.swatch.lime.200` | color |
 | #A5F075 | `var(--alias-swatch-lime-500)` | `alias.swatch.lime.500` | color |
 | #FDFBF7 / 60% | `var(--alias-swatch-neutral-200)` | `alias.swatch.neutral.200` | color |
-| #303132 | `var(--alias-swatch-neutral-500)` | `alias.swatch.neutral.500` | color |
+| #909397 | `var(--alias-swatch-neutral-500)` | `alias.swatch.neutral.500` | color |
 | #FFDBA7 | `var(--alias-swatch-orange-200)` | `alias.swatch.orange.200` | color |
 | #FFC066 | `var(--alias-swatch-orange-500)` | `alias.swatch.orange.500` | color |
 | #FFE4ED | `var(--alias-swatch-pink-200)` | `alias.swatch.pink.200` | color |
@@ -305,9 +306,9 @@ These values are shared by more than one token, so a Figma value on its own is a
 | #1E3B58 | `mapped.border.action-ring-selected`, `mapped.icon.action-hover`, `mapped.icon.action-selected`, `mapped.text.action-hover`, `mapped.text.action-selected`, `alias.primary.800`, `brand.blue.800` |
 | #26040C | `alias.error.900`, `brand.red.900` |
 | #2C5983 | `alias.primary.700`, `brand.blue.700` |
-| #303132 | `mapped.icon.action`, `mapped.icon.action-strong`, `mapped.text.action`, `mapped.text.action-strong`, `mapped.text.default`, `alias.cool-neutral.900`, `alias.swatch.neutral.500`, `brand.cool-gray.900` |
+| #303132 | `mapped.icon.action`, `mapped.icon.action-strong`, `mapped.text.action`, `mapped.text.action-strong`, `mapped.text.default`, `alias.cool-neutral.900`, `brand.cool-gray.900` |
 | #333231 | `alias.warm-neutral.900`, `brand.warm-gray.900` |
-| #3B76AF | `mapped.border.action`, `mapped.border.marker`, `mapped.icon.marker`, `mapped.surface.marker`, `alias.primary.600`, `brand.blue.600` |
+| #3B76AF | `mapped.border.action`, `mapped.border.marker`, `mapped.icon.marker`, `alias.primary.600`, `brand.blue.600` |
 | #45B46C | `alias.success.400`, `brand.green.400` |
 | #4A94DB | `mapped.border.action-ring-focus`, `mapped.surface.action-strong-selected`, `mapped.surface.marker-hover`, `alias.primary.500`, `brand.blue.500` |
 | #4C0718 | `alias.error.800`, `brand.red.800` |
@@ -320,8 +321,8 @@ These values are shared by more than one token, so a Figma value on its own is a
 | #720B24 | `alias.error.700`, `brand.red.700` |
 | #72C68F | `mapped.icon.success-light`, `alias.success.300`, `brand.green.300` |
 | #7E7D7B | `alias.warm-neutral.600`, `brand.warm-gray.600` |
-| #909397 | `mapped.icon.action-light`, `mapped.icon.disabled`, `mapped.text.disabled`, `alias.cool-neutral.700`, `brand.cool-gray.700` |
-| #92BFE9 | `alias.primary.300`, `brand.blue.300` |
+| #909397 | `mapped.icon.action-light`, `mapped.icon.disabled`, `mapped.text.disabled`, `alias.cool-neutral.700`, `alias.swatch.neutral.500`, `brand.cool-gray.700` |
+| #92BFE9 | `mapped.surface.marker`, `alias.primary.300`, `brand.blue.300` |
 | #980E30 | `alias.error.600`, `brand.red.600` |
 | #989794 | `alias.warm-neutral.500`, `brand.warm-gray.500` |
 | #A1D8B2 | `alias.success.200`, `brand.green.200` |
@@ -362,7 +363,7 @@ These values are shared by more than one token, so a Figma value on its own is a
 | #FFDBA7 | `alias.swatch.orange.200`, `brand.orange.200` |
 | #FFE4ED | `alias.swatch.pink.200`, `brand.pink.200` |
 | #FFF6BF | `alias.swatch.yellow.200`, `brand.yellow.200` |
-| #FFFFFF | `mapped.border.marker-light`, `mapped.icon.marker-hover`, `brand.foundation.white` |
+| #FFFFFF | `mapped.border.marker-light`, `mapped.icon.marker-hover`, `mapped.surface.marker-light`, `brand.foundation.white` |
 | 0px | `alias.border-radius.none`, `alias.border-width.none`, `brand.scale.0` |
 | 10px | `responsive.desktop.caption.md.line-height-tight`, `responsive.desktop.caption.md.size` |
 | 12px | `alias.border-radius.xl`, `alias.border-width.xl`, `brand.scale.12`, `responsive.desktop.body.sm.line-height-tight`, `responsive.desktop.body.sm.size`, `responsive.desktop.caption.md.line-height` |

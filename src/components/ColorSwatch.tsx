@@ -56,11 +56,11 @@ export const SWATCH_HEX: Record<SwatchFamily, Record<SwatchScale, string>> = {
  * Six digits for the leading neutral disc.
  * Step 200 is the source of the 60% mix, `alias.warm-neutral.100`.
  * The disc itself paints `alias.swatch.neutral.200`, which is that color at 60%.
- * Step 500 is `alias.swatch.neutral.500`.
+ * Step 500 is `alias.swatch.neutral.500`, which is `alias.cool-neutral.700`.
  */
 export const NEUTRAL_SWATCH_HEX: Record<SwatchScale, string> = {
   200: "FDFBF7",
-  500: "303132",
+  500: "909397",
 };
 
 export function swatchHex(family: SwatchName, scale: SwatchScale) {

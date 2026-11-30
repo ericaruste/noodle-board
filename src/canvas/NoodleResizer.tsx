@@ -32,6 +32,26 @@ export function selectionClearance(zoom: number) {
   return (outset + port / 2) * zoom + 8;
 }
 
+/** Flow pixels from the element edge to the outside of the port circle.
+ *  The arrow tip stops here, so it meets the port and does not cover it.
+ *  `md` is the resting and target circle. `lg` is the hover circle. */
+export function portTipGap(zoom: number, size: "md" | "lg" = "md") {
+  const compensate = zoomCompensate(zoom);
+  const outset = (HIT_PX / 2 + PORT_PX / 2 + GAP_PX) * compensate;
+  const radius = (size === "lg" ? 10 : 6) * compensate;
+  return outset + radius;
+}
+
+/** Painted size of a resting or target port, in flow pixels. `md` matches the element port. */
+export function portSpotPx(zoom: number, size: "sm" | "md") {
+  return (size === "md" ? 12 : 8) * zoomCompensate(zoom);
+}
+
+/** Flow pixels from the port center to its outside edge. */
+export function portRadius(zoom: number, size: "md" | "lg" = "md") {
+  return (size === "lg" ? 10 : 6) * zoomCompensate(zoom);
+}
+
 export function useNoodleResizeStyle(): CSSProperties {
   const zoom = useStore((state) => state.transform[2]);
   const compensate = zoomCompensate(zoom);

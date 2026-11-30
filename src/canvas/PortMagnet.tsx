@@ -16,6 +16,7 @@ import {
 import { layers } from "../lib/layers";
 import { ENDPOINT_TYPE, PORT_SCREEN_RADIUS, forwardEndDrag, type HotPort } from "../lib/noodleEnds";
 import { ROUTE_GAP } from "../lib/noodleRoute";
+import { portTipGap } from "./NoodleResizer";
 import { selectedObjectCount } from "../lib/selectionScope";
 import {
   consumePortGesture,
@@ -32,15 +33,22 @@ import {
   setConnectionOrigin,
   setDragFeedback,
   setHotPort,
+  setPortCue,
   setPortsElement,
   swallowsClick,
   useHotPort,
+  useConnectionOrigin,
   useHoverTarget,
   type HoverTarget,
+  type PortCue,
 } from "../lib/portHot";
+import { PORT_PRESS_SLOP } from "../lib/portSpawn";
+import PortSpawnGhost from "./PortSpawnGhost";
 
 /** Screen pixels. A noodle that is already moving can land this far from a side. It does not start a noodle. */
 const LANDING_BAND_SCREEN_PX = 28;
+/** Screen pixels outside a selected edge. Hover here outlines the arrow. It does not copy or connect. */
+const PORT_BAND_SCREEN_PX = 24;
 
 export function pointerToFlow(state: ReactFlowState, pointer?: XYPosition | null): XYPosition | null {
   const flow = flowPoint(state, pointer);
@@ -200,6 +208,56 @@ function soleSelectedElement(state: ReactFlowState) {
   return null;
 }
 
+function bandSide(box: NonNullable<ReturnType<typeof nodeBox>>, point: { x: number; y: number }, band: number): SideId | null {
+  const right = box.x + box.width;
+  const bottom = box.y + box.height;
+  const candidates: { side: SideId; distance: number }[] = [];
+  if (point.y >= box.y && point.y <= bottom && point.x >= right && point.x - right <= band) {
+    candidates.push({ side: "right", distance: point.x - right });
+  }
+  if (point.y >= box.y && point.y <= bottom && point.x <= box.x && box.x - point.x <= band) {
+    candidates.push({ side: "left", distance: box.x - point.x });
+  }
+  if (point.x >= box.x && point.x <= right && point.y >= bottom && point.y - bottom <= band) {
+    candidates.push({ side: "bottom", distance: point.y - bottom });
+  }
+  if (point.x >= box.x && point.x <= right && point.y <= box.y && box.y - point.y <= band) {
+    candidates.push({ side: "top", distance: box.y - point.y });
+  }
+  let best: { side: SideId; distance: number } | null = null;
+  for (const candidate of candidates) {
+    if (!best || candidate.distance < best.distance) best = candidate;
+  }
+  return best?.side ?? null;
+}
+
+/** Outlined arrow in the 24px band, filled arrow on the port. A resize edge stays a resize edge. */
+function cueAt(state: ReactFlowState, clientX: number, clientY: number): PortCue | null {
+  const nodeId = soleSelectedElement(state);
+  if (!nodeId) return null;
+  for (const side of SIDES) {
+    const el = handleElement(nodeId, side);
+    if (!(el instanceof HTMLElement) || !portIsVisible(el)) continue;
+    const rect = el.getBoundingClientRect();
+    const radius = Math.max(rect.width, rect.height) / 2;
+    if (radius < 1) continue;
+    const dx = clientX - (rect.left + rect.width / 2);
+    const dy = clientY - (rect.top + rect.height / 2);
+    if (Math.hypot(dx, dy) <= radius) return { nodeId, side, level: "arrow" };
+  }
+  if (pointerOverChrome(clientX, clientY)) return null;
+  const hit = document.elementFromPoint(clientX, clientY);
+  if (hit instanceof Element && hit.closest(".react-flow__resize-control")) return null;
+  const flow = clientToFlow(state, clientX, clientY);
+  const zoom = state.transform[2] || 1;
+  const node = state.nodeLookup.get(nodeId);
+  const box = node ? nodeBox(node) : null;
+  if (!flow || !box) return null;
+  const side = bandSide(box, flow, PORT_BAND_SCREEN_PX / zoom);
+  if (!side) return null;
+  return { nodeId, side, level: "band" };
+}
+
 function portIsVisible(el: HTMLElement) {
   const style = getComputedStyle(el);
   return style.pointerEvents !== "none" && Number(style.opacity) !== 0;
@@ -269,7 +327,7 @@ export function portGeometry(
   if (isSide(handleId)) {
     const box = nodeBox(node);
     if (box) {
-      const point = routeEnd(box, handleId, fraction ?? 0.5, outlineRadius(node.type, node.data, box), ROUTE_GAP);
+      const point = routeEnd(box, handleId, fraction ?? 0.5, outlineRadius(node.type, node.data, box), portTipGap(state.transform[2] || 1, "lg"));
       return { ...point, position: sidePosition(handleId) };
     }
   }
@@ -449,7 +507,9 @@ export function landingGeometry(state: ReactFlowState, target: HoverTarget) {
   if (!node || !box) return null;
   const radius = outlineRadius(node.type, node.data, box);
   const fraction = dragKind(state) === "origin" || target.mode === "port" ? 0.5 : target.fraction;
-  const point = routeEnd(box, target.side, fraction, radius, ROUTE_GAP);
+  const zoom = state.transform[2] || 1;
+  const gap = target.mode === "port" ? portTipGap(zoom, "md") : ROUTE_GAP;
+  const point = routeEnd(box, target.side, fraction, radius, gap);
   return { ...point, side: target.side, position: sidePosition(target.side) };
 }
 
@@ -488,6 +548,7 @@ export function syncPlacedHandles(state: ReactFlowState) {
 function HotMarker() {
   const landing = useHoverTarget();
   const port = useHotPort();
+  const origin = useConnectionOrigin();
   const nodeId = port && isSide(port.handleId) ? port.nodeId : "";
   const side = port && isSide(port.handleId) ? port.handleId : null;
   const fraction = port?.fraction ?? 0.5;
@@ -498,7 +559,9 @@ function HotMarker() {
     if (!node || !box) return "";
     return `${box.x}:${box.y}:${box.width}:${box.height}:${outlineRadius(node.type, node.data, box)}`;
   });
-  if (landing || !side || !boxKey) return null;
+  const originDot =
+    origin != null && port != null && origin.nodeId === port.nodeId && origin.handleId === port.handleId;
+  if (landing || !side || !boxKey || originDot) return null;
   const [x, y, width, height, radius] = boxKey.split(":").map(Number);
   const point = pointOnOutline({ x, y, width, height }, side, fraction, radius);
   const outset = readOutset(nodeId);
@@ -582,17 +645,19 @@ function pointerOverChrome(clientX: number, clientY: number) {
   return hit instanceof Element && Boolean(hit.closest(CHROME_SELECTOR));
 }
 
-function ignoredBandTarget(target: Element) {
-  return Boolean(
-    target.closest(
-      ".react-flow__handle, .noodle-end, .react-flow__resize-control, .react-flow__minimap, .react-flow__panel, .react-flow__edge-toolbar, .board-toolbar, [data-floating-panel], [data-canvas-chrome], [data-noodle-toolbar], [data-noodle-anchor], [data-text-toolbar], [data-selection-chrome], [data-sticky-colors], [data-shape-colors], [data-shapes-menu], .react-flow__node-endpoint",
-    ),
-  );
-}
-
-export default function PortMagnet({ connectMode, canStart = true }: { connectMode: boolean; canStart?: boolean }) {
+export default function PortMagnet({
+  connectMode,
+  canStart = true,
+  onPortDuplicate,
+}: {
+  connectMode: boolean;
+  canStart?: boolean;
+  onPortDuplicate: (port: { nodeId: string; handleId: SideId }) => void;
+}) {
   const store = useStoreApi();
   const pointerRef = useRef<{ x: number; y: number } | null>(null);
+  const onPortDuplicateRef = useRef(onPortDuplicate);
+  onPortDuplicateRef.current = onPortDuplicate;
 
   useEffect(() => {
     const apply = () => syncPlacedHandles(store.getState());
@@ -620,12 +685,14 @@ export default function PortMagnet({ connectMode, canStart = true }: { connectMo
       if (state.connection.inProgress || armed) {
         setDragFeedback(hover, hover ? portFromHover(hover, kind) : null);
         setPortsElement(null);
+        setPortCue(null);
         syncPlacedHandles(state);
         return;
       }
-      // Ports stay on the selected element. Hover does not reveal them or arm a noodle.
+      // Ports stay on the selected element. The band only changes the arrow. It does not start a noodle.
       setPortsElement(null);
       setDragFeedback(null, null);
+      setPortCue(canStart ? cueAt(state, clientX, clientY) : null);
       syncPlacedHandles(state);
     };
     const onPointerMove = (event: PointerEvent) => {
@@ -670,6 +737,7 @@ export default function PortMagnet({ connectMode, canStart = true }: { connectMo
       document.removeEventListener("mousemove", onMouseMove, true);
       window.removeEventListener("pointerup", onRelease, true);
       window.removeEventListener("mouseup", onRelease, true);
+      setPortCue(null);
     };
   }, [canStart, connectMode, store]);
 
@@ -693,46 +761,83 @@ export default function PortMagnet({ connectMode, canStart = true }: { connectMo
 
   useEffect(() => {
     if (connectMode || !canStart) return;
-    const root = store.getState().domNode;
-    if (!root) return;
     const onDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
       const target = event.target;
-      if (!(target instanceof Element) || ignoredBandTarget(target)) return;
-      if (target instanceof HTMLElement && target.isContentEditable) return;
+      if (!(target instanceof Element)) return;
       const state = store.getState();
       if (state.connection.inProgress) return;
-      // A stroke away from a port falls through and selects the noodle. A stroke on the port starts one.
+      const onObjectPort = Boolean(target.closest(".noodle-node .react-flow__handle"));
+      // The filled arrow can sit on the contextual toolbar. The toolbar is a higher layer, so the
+      // press target is the toolbar even when the pointer is on the circle. The circle still wins.
+      // A resize edge and text being edited keep the press.
+      if (!onObjectPort && target.closest(".react-flow__resize-control")) return;
+      if (!onObjectPort && target instanceof HTMLElement && target.isContentEditable) return;
       const port = portOnBand(state, event.clientX, event.clientY);
       if (!port?.handleId || !isSide(port.handleId) || port.fraction == null) return;
       const pin = { nodeId: port.nodeId, handleId: port.handleId, fraction: port.fraction };
-      setConnectionOrigin(pin);
-      setHotPort(pin);
-      syncPlacedHandles(state);
-      const handle = placeHandle(state, port.nodeId, port.handleId, port.fraction);
-      if (!handle) return;
       clearEdgeSelection(state);
       holdSelection();
       beginPortGesture();
-      const onRelease = () => {
-        notePortRelease();
-        window.removeEventListener("pointerup", onRelease, true);
-        window.removeEventListener("pointercancel", onRelease, true);
-      };
-      window.addEventListener("pointerup", onRelease, true);
-      window.addEventListener("pointercancel", onRelease, true);
       event.preventDefault();
       event.stopPropagation();
-      forwardEndDrag(handle, event);
+      const gesture = {
+        ...pin,
+        x: event.clientX,
+        y: event.clientY,
+        pointerId: event.pointerId,
+        dragged: false,
+      };
+      const endWatch = () => {
+        window.removeEventListener("pointermove", onMove, true);
+        window.removeEventListener("pointerup", onUp, true);
+        window.removeEventListener("pointercancel", onUp, true);
+      };
+      const onMove = (move: PointerEvent) => {
+        if (move.pointerId !== gesture.pointerId || gesture.dragged) return;
+        if (Math.hypot(move.clientX - gesture.x, move.clientY - gesture.y) < PORT_PRESS_SLOP) return;
+        if (!isSide(gesture.handleId)) return;
+        gesture.dragged = true;
+        endWatch();
+        const live = store.getState();
+        setConnectionOrigin(pin);
+        setHotPort(pin);
+        syncPlacedHandles(live);
+        const handle = placeHandle(live, pin.nodeId, pin.handleId, pin.fraction);
+        if (!handle) {
+          notePortRelease();
+          return;
+        }
+        const onRelease = () => {
+          notePortRelease();
+          window.removeEventListener("pointerup", onRelease, true);
+          window.removeEventListener("pointercancel", onRelease, true);
+        };
+        window.addEventListener("pointerup", onRelease, true);
+        window.addEventListener("pointercancel", onRelease, true);
+        forwardEndDrag(handle, move);
+      };
+      const onUp = (up: PointerEvent) => {
+        if (up.pointerId !== gesture.pointerId) return;
+        const dragged = gesture.dragged;
+        endWatch();
+        notePortRelease();
+        if (dragged || up.type === "pointercancel" || up.button !== 0) return;
+        onPortDuplicateRef.current({ nodeId: pin.nodeId, handleId: pin.handleId });
+      };
+      window.addEventListener("pointermove", onMove, true);
+      window.addEventListener("pointerup", onUp, true);
+      window.addEventListener("pointercancel", onUp, true);
     };
-    root.addEventListener("pointerdown", onDown, true);
-    return () => root.removeEventListener("pointerdown", onDown, true);
+    window.addEventListener("pointerdown", onDown, true);
+    return () => window.removeEventListener("pointerdown", onDown, true);
   }, [canStart, connectMode, store]);
 
   return (
     <>
       <DragLanding />
       <HotMarker />
+      <PortSpawnGhost />
     </>
   );
 }
