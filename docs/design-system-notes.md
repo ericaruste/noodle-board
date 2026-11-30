@@ -60,6 +60,7 @@ Shadow, blur, and the dot grid are left out of the token build. In the table the
 - The shape kind row is one component, `src/components/ShapeSwatch.tsx`. The shape toolbar and the bottom Shapes tool both open it. Each caller owns the open state. On a selected shape, choosing a kind changes that shape and closes the menu. On the bottom tool, choosing a kind places it and closes the menu. The row is rectangle, ellipse, rounded rectangle, triangle, and diamond. A mixed kind leaves every button unselected. The row has no divider.
 - The shape toolbar’s fill opens the color picker at step 200, and its stroke opens the color picker at step 500. Both offer none. A new shape’s fill is `alias.swatch.purple.200` (`#EBCFFF`) and its stroke is `alias.swatch.purple.500` (`#BF66FF`). A shape already saved keeps its own fill and stroke. The disc on the button is the color swatch’s default paint, type none or color, drawn at 16px because that is the contextual button’s icon slot. A shape saved before the slider, and a new shape, stays at 100% opacity. The specimen on the frame reads 50%. Medium weight is the 2px stroke a shape already paints. Dashed uses the same `8 6` dash as a noodle.
 - The resize handler is a 12px square, `brand.scale.12`, with a 2px corner, `alias.border-radius.sm`. Default and disabled draw the inside stroke. Hover and selected hide that stroke and draw the ring outside the square. A selected element and a group box use that square on each corner. Edge strips stay lines.
+- The noodle port is a circle. `zone` and `target` are 8px, `brand.scale.8`. `zone-hover` and `hover` are 12px, `brand.scale.12`. The stroke is drawn inside that box. `zone-hover` and `hover` draw Lucide `arrow-down` at 8px, `brand.scale.8`, with a 1px stroke, `alias.border-width.xsm`. The board ports stay on the slate paint.
 - Color swatches and the custom swatch are separate choices. A color swatch uses `alias.swatch`. Fill and sticky notes use step 200. Stroke and noodles use step 500. The custom swatch can be selected on its own. Its color comes from the color picker (react-colorful), not from `alias.swatch`. Choosing a palette swatch does not change the custom color. Opening the custom swatch while a palette color is selected copies that palette into the picker, so the fill stays the color already chosen and the picker shows it. The custom disc stays on the default color `EBCFFF` until custom is the selection. A drag, a hex edit, or the pipette is what changes the fill after that. The toolbar keeps one selection at a time. The extended frame paints a ring on none and on custom together. Custom is the selection while the picker is open. The picker is its own panel, `brand.scale.4` (4px) from the toolbar’s outer edge, top aligned. It sits on the right when that side fits, and on the left when the toolbar is against the right edge of the board. It is out of the toolbar’s box, so opening it does not move the centered bar. Both panels use 8px padding, `brand.scale.8`.
 
 ## Canvas text
@@ -1648,3 +1649,41 @@ Painted states: `default`, `hover`, `selected`, and `disabled`.
 Not painted: focus, and pressed as its own variant. Selected uses the ring the thumb paints for pressed.
 
 On the board, a corner rests on `default`. The pointer over that corner paints `hover`. Dragging that corner paints `selected` until the pointer comes up. `disabled` stays on the trial. The corners sit on the selection layer with the rest of the selection chrome. The handler is not a toolbar or a popover, so it adds no FloatingPanel.
+
+## Noodle port
+
+Ticket NB-87. Code `src/components/NoodlePort.tsx`. The trial page is `?trial=noodle-port` and `#noodle-port`.
+
+A circle for a connection point. The size follows `state`. The stroke is drawn inside the circle, so the box stays 8px or 12px. `ObjectPorts` still paints the board ports in slate. This block is not on the board.
+
+| Piece | Token | Value |
+| --- | --- | --- |
+| Size, `zone` and `target` | `brand.scale.8` | 8px circle |
+| Size, `zone-hover` and `hover` | `brand.scale.12` | 12px circle |
+| Corner radius | not a token | a full circle. No radius token is fully round |
+| Fill, `zone` | `mapped.surface.marker` | `#3B76AF` |
+| Stroke, `zone` | `mapped.border.marker-light`, `alias.border-width.xsm` | `#FFFFFF`, 1px, drawn inside the circle |
+| Fill, `target` and `zone-hover` | none | the circle is empty |
+| Stroke, `target` and `zone-hover` | `mapped.border.marker`, `alias.border-width.xsm` | `#3B76AF`, 1px, drawn inside the circle |
+| Fill, `hover` | `mapped.surface.marker-hover` | `#4A94DB` |
+| Stroke, `hover` | none | no ring on top of the fill |
+| Arrow, `zone` and `target` | none | those states draw no arrow |
+| Arrow, `zone-hover` | Lucide `arrow-down`, `mapped.icon.marker`, `brand.scale.8`, `alias.border-width.xsm` | `#3B76AF`, 8px icon, 1px stroke, centered |
+| Arrow, `hover` | Lucide `arrow-down`, `mapped.icon.marker-hover`, `brand.scale.8`, `alias.border-width.xsm` | `#FFFFFF`, 8px icon, 1px stroke, centered |
+| Shadow | not a token | the circle has no shadow |
+| Blur | not a token | excluded from the component |
+| Dot grid | not a token | excluded from the component |
+
+There is no text and no divider.
+
+The spec’s auto-layout gap is 8 on the 12px states and 0 on the 8px states. That gap is not drawn. The box stays 8px or 12px.
+
+Properties:
+
+| Property | Kind | Values |
+| --- | --- | --- |
+| state | variant | `zone`, `target`, `zone-hover`, `hover` |
+
+Painted states: `zone`, `target`, `zone-hover`, and `hover`.
+
+Not painted: disabled, pressed, and focus. There is no `size` prop. The size follows the state. The port is not a toolbar or a popover, so it adds no FloatingPanel.

@@ -16,6 +16,7 @@ import { SaveIndicatorPreview } from "./components/SaveIndicator";
 import { MainButtonPreview } from "./components/MainButton";
 import { MenuItemPreview } from "./components/MenuItem";
 import { PillRowPreview } from "./components/PillRow";
+import { NoodlePortPreview } from "./components/NoodlePort";
 import { ResizeHandlerPreview } from "./components/ResizeHandler";
 import { SliderThumbPreview } from "./components/SliderThumb";
 import { SliderTrackPreview } from "./components/SliderTrack";
@@ -30,6 +31,7 @@ const showSliderTrackTrial = window.location.hash === "#slider-track" || trial =
 const showSliderThumbTrial = window.location.hash === "#slider-thumb" || trial === "slider-thumb";
 const showResizeHandlerTrial =
   window.location.hash === "#resize-handler" || trial === "resize-handler";
+const showNoodlePortTrial = window.location.hash === "#noodle-port" || trial === "noodle-port";
 const showColorPickerTrial = window.location.hash === "#color-picker" || trial === "color-picker";
 const showColorSwatchTrial = window.location.hash === "#color-swatch" || trial === "color-swatch";
 const showHexInputTrial = window.location.hash === "#hex-input" || trial === "hex-input";
@@ -60,6 +62,8 @@ createRoot(document.getElementById("root")!).render(
       <SliderThumbPreview />
     ) : showResizeHandlerTrial ? (
       <ResizeHandlerPreview />
+    ) : showNoodlePortTrial ? (
+      <NoodlePortPreview />
     ) : showColorPickerTrial ? (
       <ColorPickerToolbarPreview />
     ) : showColorSwatchTrial ? (

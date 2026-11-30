@@ -1,7 +1,7 @@
 ---
 id: NB-87
 title: Noodle port
-status: Todo
+status: Done
 priority: 3
 labels: [Feature, UX]
 parent: NB-E6
@@ -44,16 +44,16 @@ The library has no port block, and the token set has no marker colors for it. Th
 
 ## Acceptance criteria
 
-- [ ] `state` is `zone`, `target`, `zone-hover`, and `hover`
-- [ ] `zone` and `target` are 8px circles. `zone-hover` and `hover` are 12px circles
-- [ ] `zone` fills with `mapped.surface.marker` and strokes with `mapped.border.marker-light`
-- [ ] `target` and `zone-hover` have no fill. Their ring is `mapped.border.marker`
-- [ ] `zone-hover` draws a down arrow in `mapped.icon.marker`
-- [ ] `hover` fills with `mapped.surface.marker-hover` and draws the down arrow in `mapped.icon.marker-hover`
-- [ ] `zone` and `target` draw no arrow
-- [ ] The circle stays 8px or 12px with the stroke inside that box
-- [ ] `?trial=noodle-port` and `#noodle-port` show `zone`, `target`, `zone-hover`, and `hover`
-- [ ] The live board is unchanged when the trial page is absent
+- [x] `state` is `zone`, `target`, `zone-hover`, and `hover`
+- [x] `zone` and `target` are 8px circles. `zone-hover` and `hover` are 12px circles
+- [x] `zone` fills with `mapped.surface.marker` and strokes with `mapped.border.marker-light`
+- [x] `target` and `zone-hover` have no fill. Their ring is `mapped.border.marker`
+- [x] `zone-hover` draws a down arrow in `mapped.icon.marker`
+- [x] `hover` fills with `mapped.surface.marker-hover` and draws the down arrow in `mapped.icon.marker-hover`
+- [x] `zone` and `target` draw no arrow
+- [x] The circle stays 8px or 12px with the stroke inside that box
+- [x] `?trial=noodle-port` and `#noodle-port` show `zone`, `target`, `zone-hover`, and `hover`
+- [x] The live board is unchanged when the trial page is absent
 - [x] The six marker tokens are in `tokens/tokens.json`, and the CSS variables, Tailwind theme, and token lookup include them
 
 ## Technical notes
