@@ -1,20 +1,40 @@
 import type { CSSProperties } from "react";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, type LucideIcon } from "lucide-react";
+import type { SideId } from "../lib/attachment";
 
 export type NoodlePortState = "zone" | "target" | "zone-hover" | "hover";
 
+/** `sm` is the default: 8px dots and 12px hovers. `md` is 12 and 16. `lg` is 16 and 20. */
+export type NoodlePortSize = "sm" | "md" | "lg";
+
 type NoodlePortProps = {
-  /** Painted variant. Leave unset for the 8px filled dot. */
+  /** Painted variant. Leave unset for the filled dot. */
   state?: NoodlePortState;
+  /** Which side of the element this port sits on. The arrow points that way. Leave unset for the bottom. */
+  side?: SideId;
+  /** Leave unset for `sm`. */
+  size?: NoodlePortSize;
   className?: string;
   style?: CSSProperties;
 };
 
-const sizeClass: Record<NoodlePortState, string> = {
-  zone: "size-brand-scale-8",
-  target: "size-brand-scale-8",
-  "zone-hover": "size-brand-scale-12",
-  hover: "size-brand-scale-12",
+const circleClass: Record<NoodlePortSize, Record<"dot" | "hover", string>> = {
+  sm: { dot: "size-brand-scale-8", hover: "size-brand-scale-12" },
+  md: { dot: "size-brand-scale-12", hover: "size-brand-scale-16" },
+  lg: { dot: "size-brand-scale-16", hover: "size-brand-scale-20" },
+};
+
+const arrowClass: Record<NoodlePortSize, string> = {
+  sm: "size-brand-scale-8",
+  md: "size-brand-scale-12",
+  lg: "size-brand-scale-16",
+};
+
+/** Lucide stroke in its 24-unit grid, chosen so the line stays about 1.3px at each icon size. */
+const arrowStroke: Record<NoodlePortSize, number> = {
+  sm: 4,
+  md: 3,
+  lg: 2,
 };
 
 const paint: Record<NoodlePortState, string> = {
@@ -25,28 +45,47 @@ const paint: Record<NoodlePortState, string> = {
   hover: "bg-mapped-surface-marker-hover text-mapped-icon-marker-hover",
 };
 
+const arrowForSide: Record<SideId, LucideIcon> = {
+  top: ArrowUp,
+  right: ArrowRight,
+  bottom: ArrowDown,
+  left: ArrowLeft,
+};
+
 const drawsArrow = new Set<NoodlePortState>(["zone-hover", "hover"]);
 
-/** Connection dot. `zone` and `target` are 8px. `zone-hover` and `hover` are 12px and draw a down arrow. */
-export function NoodlePort({ state = "zone", className = "", style }: NoodlePortProps) {
+function circleKind(state: NoodlePortState): "dot" | "hover" {
+  return drawsArrow.has(state) ? "hover" : "dot";
+}
+
+/** Connection dot. The circle follows `size` and `state`. `zone-hover` and `hover` draw the arrow for `side`. */
+export function NoodlePort({
+  state = "zone",
+  side = "bottom",
+  size = "sm",
+  className = "",
+  style,
+}: NoodlePortProps) {
+  const Arrow = arrowForSide[side];
   return (
     <span
       data-noodle-port=""
       data-state={state}
+      data-side={side}
+      data-size={size}
       style={style}
-      className={`inline-flex shrink-0 items-center justify-center rounded-full ${sizeClass[state]} ${paint[state]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full ${circleClass[size][circleKind(state)]} ${paint[state]} ${className}`}
     >
       {drawsArrow.has(state) ? (
-        <ArrowDown
-          className="size-brand-scale-8 stroke-[length:var(--alias-border-width-xsm)]"
-          aria-hidden
-        />
+        <Arrow className={`${arrowClass[size]} shrink-0`} strokeWidth={arrowStroke[size]} aria-hidden />
       ) : null}
     </span>
   );
 }
 
 const previewStates: NoodlePortState[] = ["zone", "target", "zone-hover", "hover"];
+const previewSizes: NoodlePortSize[] = ["sm", "md", "lg"];
+const previewSides: SideId[] = ["top", "right", "bottom", "left"];
 
 export function NoodlePortPreview() {
   return (
@@ -54,16 +93,40 @@ export function NoodlePortPreview() {
       <p className="font-alias-font-family-body text-responsive-desktop-body-sm-size leading-responsive-desktop-body-sm-line-height-tight text-mapped-text-default">
         Noodle port
       </p>
-      <div className="flex items-end gap-brand-scale-32">
-        {previewStates.map((state) => (
-          <div key={state} className="flex flex-col items-center gap-brand-scale-8">
-            <NoodlePort state={state} />
-            <p className="font-alias-font-family-body text-responsive-desktop-body-sm-size leading-responsive-desktop-body-sm-line-height-tight text-mapped-text-default">
-              {state}
-            </p>
+      {previewSizes.map((size) => (
+        <div key={size} className="flex flex-col gap-brand-scale-8">
+          <p className="font-alias-font-family-body text-responsive-desktop-body-sm-size leading-responsive-desktop-body-sm-line-height-tight text-mapped-text-default">
+            {size}
+          </p>
+          <div className="flex items-end gap-brand-scale-32">
+            {previewStates.map((state) => (
+              <div key={state} className="flex flex-col items-center gap-brand-scale-8">
+                <NoodlePort state={state} size={size} />
+                <p className="font-alias-font-family-body text-responsive-desktop-body-sm-size leading-responsive-desktop-body-sm-line-height-tight text-mapped-text-default">
+                  {state}
+                </p>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
+      {previewSides.map((side) => (
+        <div key={side} className="flex flex-col gap-brand-scale-8">
+          <p className="font-alias-font-family-body text-responsive-desktop-body-sm-size leading-responsive-desktop-body-sm-line-height-tight text-mapped-text-default">
+            {side}
+          </p>
+          <div className="flex items-end gap-brand-scale-32">
+            {(["zone-hover", "hover"] as const).map((state) => (
+              <div key={state} className="flex flex-col items-center gap-brand-scale-8">
+                <NoodlePort state={state} side={side} />
+                <p className="font-alias-font-family-body text-responsive-desktop-body-sm-size leading-responsive-desktop-body-sm-line-height-tight text-mapped-text-default">
+                  {state}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
     </main>
   );
 }
